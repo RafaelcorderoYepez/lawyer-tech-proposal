@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Scale, ShieldCheck, FileText, Sparkles, Gauge, Map, MessageSquare, Accessibility, Bot, PenLine, Files, Users, Search, Lock, ChevronRight } from "lucide-react";
+import { Scale, ShieldCheck, FileText, Sparkles, Gauge, Map, MessageSquare, Accessibility, Bot, PenLine, Files, Users, Search, Lock, ChevronRight, Download } from "lucide-react";
+import { generateProposalPDF } from "@/lib/pdf-proposal";
+import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -384,11 +386,36 @@ function Index() {
                 </CardContent>
               </Card>
 
-              <Button className="w-full gap-2 bg-[var(--navy)] hover:bg-[var(--navy-deep)]">
-                <Files className="h-4 w-4" /> Generar Propuesta en PDF
+              <Button
+                size="lg"
+                onClick={() => {
+                  try {
+                    generateProposalPDF({
+                      client,
+                      selectedAreas,
+                      flagBase,
+                      flagAuto,
+                      selectedAddons,
+                      execNarrative,
+                      maturityBottlenecks,
+                      addonTech: ADDON_TECH,
+                      baseUF: BASE_UF,
+                      totalUF,
+                      ufClp: UF_CLP,
+                    });
+                    toast.success("Propuesta descargada", { description: "Revisa tu carpeta de descargas." });
+                  } catch (err) {
+                    console.error(err);
+                    toast.error("No se pudo generar el PDF");
+                  }
+                }}
+                className="w-full gap-2 bg-gradient-to-r from-[var(--navy-deep)] to-[var(--navy)] py-6 text-base font-semibold text-primary-foreground shadow-lg ring-1 ring-[var(--gold)]/40 transition hover:from-[var(--navy)] hover:to-[var(--navy-deep)] hover:ring-[var(--gold)]"
+              >
+                <Download className="h-5 w-5 text-[var(--gold)]" />
+                Descargar Propuesta Comercial PDF
               </Button>
               <p className="text-center text-[11px] text-muted-foreground">
-                Documento generado conforme a mejores prácticas del sector legal chileno.
+                PDF generado en tu navegador · Válido 15 días · Ley 21.719 y 19.799
               </p>
             </div>
           </aside>
