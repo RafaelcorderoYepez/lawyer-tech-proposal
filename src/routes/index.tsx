@@ -75,6 +75,47 @@ function Index() {
   const selectedAreas = AREAS.filter((a) => areas[a.key]);
   const selectedAddons = ADDONS.filter((a) => addons[a.key]);
 
+  // Resumen ejecutivo adaptativo según áreas
+  const execNarrative = useMemo(() => {
+    const parts: string[] = [];
+    const has = (k: AreaKey) => areas[k];
+    if (has("penal") || has("corporativo")) {
+      parts.push("Dado el foco en Penal Económico y Corporativo, el proyecto prioriza mitigación de riesgo reputacional, cumplimiento del Modelo de Prevención de Delitos (Ley 20.393) y manejo confidencial de carpetas de investigación y data rooms M&A.");
+    }
+    if (has("civil") || has("laboral")) {
+      parts.push("Con práctica intensiva en Civil/Familia y Laboral, se prioriza reducir la carga documental, habilitar auto-atención de clientes (estado de causas, documentos) y automatizar seguimiento de plazos procesales en PJUD.");
+    }
+    if (has("tributario")) {
+      parts.push("En Tributario (SII/TTA), la propuesta incorpora control de plazos administrativos críticos y trazabilidad de requerimientos y reclamos.");
+    }
+    if (has("inmobiliario")) {
+      parts.push("Para Inmobiliario/CBR, se contempla estructura para estudios de títulos e integración con flujos notariales y de Conservador de Bienes Raíces.");
+    }
+    if (has("administrativo")) {
+      parts.push("En Administrativo/Licitaciones, se prevé monitoreo de Mercado Público y gestión de recursos ante Contraloría.");
+    }
+    if (has("compliance")) {
+      parts.push("El foco en Compliance & Protección de Datos exige alineación total con la Ley 21.719, registro de consentimientos y preparación ante la futura Agencia de Protección de Datos Personales.");
+    }
+    return parts;
+  }, [areas]);
+  const maturityBottlenecks = [
+    "Revisión manual de expedientes en la Oficina Judicial Virtual (PJUD).",
+    "Tiempos elevados de tipeo y transcripción manual de escritos, escrituras y sentencias.",
+    "Riesgo recurrente de pérdida de plazos procesales por seguimiento en planillas.",
+    "Firma presencial de documentos y contratos que podrían resolverse vía FEA (Ley 19.799).",
+    "Atención de 1.ª línea a clientes concentrada en secretarias/abogados junior.",
+  ];
+  const ADDON_TECH: Record<AddonKey, string> = {
+    pjud: "Scraping resiliente + API OJV (cuando disponible), colas de jobs, notificaciones push/email/WhatsApp y calendario de plazos con reglas procesales.",
+    contratos: "Motor de plantillas con variables tipadas, cláusulas condicionales y control de versiones; exportación a DOCX/PDF con estilos del estudio.",
+    fea: "Integración con proveedor acreditado FEA/FES (Ley 19.799), flujos multi-firmante, sellado de tiempo y verificación de integridad.",
+    portal: "Portal privado con autenticación MFA, RBAC por rol (socio/asociado/cliente), timeline de causas y repositorio documental cifrado.",
+    ocr: "OCR con modelos de visión por computador, clasificación automática de escrituras/sentencias, extracción de entidades (RUT, roles, fojas) y post-proceso NLP.",
+    chatbot: "Chatbot RAG sobre base de datos vectorial con contenidos del estudio, guardrails legales (disclaimers, no asesoría), triage y derivación humana.",
+    pii: "Detección y anonimización de PII (RUT, nombres, direcciones) en documentos e inputs; políticas de retención y cifrado en tránsito y reposo.",
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* HEADER */}
