@@ -75,6 +75,47 @@ function Index() {
   const selectedAreas = AREAS.filter((a) => areas[a.key]);
   const selectedAddons = ADDONS.filter((a) => addons[a.key]);
 
+  // Resumen ejecutivo adaptativo según áreas
+  const execNarrative = useMemo(() => {
+    const parts: string[] = [];
+    const has = (k: AreaKey) => areas[k];
+    if (has("penal") || has("corporativo")) {
+      parts.push("Dado el foco en Penal Económico y Corporativo, el proyecto prioriza mitigación de riesgo reputacional, cumplimiento del Modelo de Prevención de Delitos (Ley 20.393) y manejo confidencial de carpetas de investigación y data rooms M&A.");
+    }
+    if (has("civil") || has("laboral")) {
+      parts.push("Con práctica intensiva en Civil/Familia y Laboral, se prioriza reducir la carga documental, habilitar auto-atención de clientes (estado de causas, documentos) y automatizar seguimiento de plazos procesales en PJUD.");
+    }
+    if (has("tributario")) {
+      parts.push("En Tributario (SII/TTA), la propuesta incorpora control de plazos administrativos críticos y trazabilidad de requerimientos y reclamos.");
+    }
+    if (has("inmobiliario")) {
+      parts.push("Para Inmobiliario/CBR, se contempla estructura para estudios de títulos e integración con flujos notariales y de Conservador de Bienes Raíces.");
+    }
+    if (has("administrativo")) {
+      parts.push("En Administrativo/Licitaciones, se prevé monitoreo de Mercado Público y gestión de recursos ante Contraloría.");
+    }
+    if (has("compliance")) {
+      parts.push("El foco en Compliance & Protección de Datos exige alineación total con la Ley 21.719, registro de consentimientos y preparación ante la futura Agencia de Protección de Datos Personales.");
+    }
+    return parts;
+  }, [areas]);
+  const maturityBottlenecks = [
+    "Revisión manual de expedientes en la Oficina Judicial Virtual (PJUD).",
+    "Tiempos elevados de tipeo y transcripción manual de escritos, escrituras y sentencias.",
+    "Riesgo recurrente de pérdida de plazos procesales por seguimiento en planillas.",
+    "Firma presencial de documentos y contratos que podrían resolverse vía FEA (Ley 19.799).",
+    "Atención de 1.ª línea a clientes concentrada en secretarias/abogados junior.",
+  ];
+  const ADDON_TECH: Record<AddonKey, string> = {
+    pjud: "Scraping resiliente + API OJV (cuando disponible), colas de jobs, notificaciones push/email/WhatsApp y calendario de plazos con reglas procesales.",
+    contratos: "Motor de plantillas con variables tipadas, cláusulas condicionales y control de versiones; exportación a DOCX/PDF con estilos del estudio.",
+    fea: "Integración con proveedor acreditado FEA/FES (Ley 19.799), flujos multi-firmante, sellado de tiempo y verificación de integridad.",
+    portal: "Portal privado con autenticación MFA, RBAC por rol (socio/asociado/cliente), timeline de causas y repositorio documental cifrado.",
+    ocr: "OCR con modelos de visión por computador, clasificación automática de escrituras/sentencias, extracción de entidades (RUT, roles, fojas) y post-proceso NLP.",
+    chatbot: "Chatbot RAG sobre base de datos vectorial con contenidos del estudio, guardrails legales (disclaimers, no asesoría), triage y derivación humana.",
+    pii: "Detección y anonimización de PII (RUT, nombres, direcciones) en documentos e inputs; políticas de retención y cifrado en tránsito y reposo.",
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* HEADER */}
@@ -232,7 +273,14 @@ function Index() {
                       <p className="mt-2 text-muted-foreground">
                         Propuesta para <b className="text-foreground">{client.estudio || "el estudio jurídico"}</b>{client.socio ? `, dirigida a ${client.socio}` : ""}. Se contempla la implementación de una plataforma web profesional en cumplimiento con la Ley 21.719 de Protección de Datos y la Ley 19.799 de Firma Electrónica.
                       </p>
-                      <ul className="mt-3 space-y-1.5 text-muted-foreground">
+                      {execNarrative.length > 0 && (
+                        <div className="mt-3 space-y-2">
+                          {execNarrative.map((p, i) => (
+                            <p key={i} className="text-xs leading-relaxed text-muted-foreground border-l-2 border-[var(--gold)] pl-3">{p}</p>
+                          ))}
+                        </div>
+                      )}
+                      <ul className="mt-4 space-y-1.5 text-muted-foreground">
                         <li>· Áreas cubiertas: <b className="text-foreground">{selectedAreas.length}</b></li>
                         <li>· Módulo web base: <b className="text-foreground">{flagBase ? "Incluido" : "No incluido"}</b></li>
                         <li>· Automatización & IA: <b className="text-foreground">{flagAuto ? `${selectedAddons.length} add-ons` : "No incluido"}</b></li>
@@ -254,23 +302,45 @@ function Index() {
                           ))}
                         </ul>
                       )}
+                      {flagAuto && (
+                        <div className="mt-5 rounded-md border border-[var(--gold)]/30 bg-[var(--gold)]/[0.06] p-3">
+                          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--navy)]">
+                            <Sparkles className="h-3.5 w-3.5 text-[var(--gold)]" /> Diagnóstico de Madurez Digital Legal
+                          </p>
+                          <p className="mt-2 text-xs text-muted-foreground">Cuellos de botella típicos detectados en estudios chilenos:</p>
+                          <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
+                            {maturityBottlenecks.map((b, i) => (
+                              <li key={i} className="flex items-start gap-1.5"><ChevronRight className="mt-0.5 h-3 w-3 shrink-0 text-[var(--gold)]" />{b}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </TabsContent>
 
                     <TabsContent value="prd" className="m-0 max-h-[520px] overflow-y-auto p-5 text-sm">
                       <h3 className="text-base font-semibold text-[var(--navy)]">PRD Técnico</h3>
-                      <div className="mt-3 space-y-3 text-muted-foreground">
+                      <div className="mt-3 space-y-4 text-muted-foreground">
                         {flagBase && (
                           <div>
-                            <p className="font-semibold text-foreground">Sitio Web Base</p>
-                            <p className="text-xs">Stack: React + SSR. 5 páginas core, CMS headless para blog/casos, integraciones Google Maps y WhatsApp Business, widget WCAG 2.1 AA, banner de cookies y política de privacidad conforme a Ley 21.719 y 19.628.</p>
+                            <p className="font-semibold text-foreground">Sitio Web Base (25 UF)</p>
+                            <p className="text-xs">Stack: React + SSR, CMS headless para blog/casos, integraciones Google Maps y WhatsApp Business.</p>
+                            <ul className="mt-2 space-y-1 text-xs">
+                              <li className="flex items-start gap-1.5"><ChevronRight className="mt-0.5 h-3 w-3 text-[var(--gold)]" /><span><b className="text-foreground">WCAG 2.1 AA:</b> contraste, navegación por teclado, ARIA y widget de accesibilidad universal.</span></li>
+                              <li className="flex items-start gap-1.5"><ChevronRight className="mt-0.5 h-3 w-3 text-[var(--gold)]" /><span><b className="text-foreground">PII Guardrails:</b> cifrado TLS 1.3 en tránsito y AES-256 en reposo para datos de formularios.</span></li>
+                              <li className="flex items-start gap-1.5"><ChevronRight className="mt-0.5 h-3 w-3 text-[var(--gold)]" /><span><b className="text-foreground">Ley 21.719:</b> cláusulas informadas, registro auditable de consentimientos, gestión de derechos ARCOP y preparación para la Agencia de Protección de Datos Personales.</span></li>
+                              <li className="flex items-start gap-1.5"><ChevronRight className="mt-0.5 h-3 w-3 text-[var(--gold)]" /><span><b className="text-foreground">Ley 19.628:</b> banner de cookies y política de privacidad conformes.</span></li>
+                            </ul>
                           </div>
                         )}
                         {flagAuto && selectedAddons.length > 0 && (
                           <div>
-                            <p className="font-semibold text-foreground">Módulos de Automatización</p>
-                            <ul className="mt-1 space-y-1 text-xs">
+                            <p className="font-semibold text-foreground">Módulos de Automatización & IA Legal</p>
+                            <ul className="mt-2 space-y-2 text-xs">
                               {selectedAddons.map((a) => (
-                                <li key={a.key} className="flex items-start gap-1.5"><ChevronRight className="mt-0.5 h-3 w-3 text-[var(--gold)]" />{a.label}</li>
+                                <li key={a.key} className="rounded border border-border bg-secondary/40 p-2">
+                                  <p className="font-semibold text-foreground">{a.label}</p>
+                                  <p className="mt-0.5 text-muted-foreground">{ADDON_TECH[a.key]}</p>
+                                </li>
                               ))}
                             </ul>
                           </div>
@@ -291,10 +361,25 @@ function Index() {
                         <span>Total</span>
                         <span className="tabular-nums text-[var(--navy)]">{totalUF} UF</span>
                       </div>
-                      <div className="mt-4 rounded-md bg-secondary/60 p-3 text-xs text-muted-foreground">
-                        <b className="text-foreground">Roadmap:</b> Fase 1 Discovery (2 sem) · Fase 2 Diseño & PRD (3 sem) · Fase 3 Desarrollo (6–10 sem) · Fase 4 QA & Compliance · Fase 5 Go-live.
+                      <div className="mt-4 space-y-2 text-xs">
+                        <p className="font-semibold uppercase tracking-wider text-[var(--navy)]">Roadmap en Fases</p>
+                        <div className="rounded-md border border-border bg-secondary/40 p-3">
+                          <p className="font-semibold text-foreground">Fase 1 · Semanas 1–2</p>
+                          <p className="text-muted-foreground">Diseño UX/UI, setup del stack, accesibilidad WCAG 2.1 AA e implementación del marco de cumplimiento Ley 21.719 (consentimientos, PII guardrails, políticas).</p>
+                        </div>
+                        <div className="rounded-md border border-border bg-secondary/40 p-3">
+                          <p className="font-semibold text-foreground">Fase 2 · Semanas 3–4</p>
+                          <p className="text-muted-foreground">
+                            Implementación de add-ons {flagAuto && selectedAddons.length > 0 ? `seleccionados: ${selectedAddons.map((a) => a.key.toUpperCase()).join(", ")}` : "(PJUD, FEA Ley 19.799, OCR, Chatbot RAG según selección)"}.
+                          </p>
+                        </div>
+                        <div className="rounded-md border border-border bg-secondary/40 p-3">
+                          <p className="font-semibold text-foreground">Fase 3 · Semana 5</p>
+                          <p className="text-muted-foreground">Pruebas de penetración (OWASP), pruebas de carga, capacitación al equipo del estudio, documentación y entrega (go-live).</p>
+                        </div>
                       </div>
                     </TabsContent>
+
                   </Tabs>
                 </CardContent>
               </Card>
