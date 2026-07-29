@@ -77,14 +77,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Generador de Propuestas Web & Automatización | Estudios Jurídicos Chile" },
+      { name: "description", content: "Herramienta para generar diagnóstico, PRD y propuesta comercial en PDF para estudios jurídicos chilenos. Cumplimiento Ley 21.719 y 19.799." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Generador de Propuestas Web & Automatización | Estudios Jurídicos Chile" },
+      { property: "og:description", content: "Herramienta para generar diagnóstico, PRD y propuesta comercial en PDF para estudios jurídicos chilenos. Cumplimiento Ley 21.719 y 19.799." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Generador de Propuestas Web & Automatización | Estudios Jurídicos Chile" },
+      { name: "twitter:description", content: "Herramienta para generar diagnóstico, PRD y propuesta comercial en PDF para estudios jurídicos chilenos. Cumplimiento Ley 21.719 y 19.799." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/71131db6-0f37-4afd-87d9-2fdbacc3a547" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/71131db6-0f37-4afd-87d9-2fdbacc3a547" },
     ],
     links: [
       {

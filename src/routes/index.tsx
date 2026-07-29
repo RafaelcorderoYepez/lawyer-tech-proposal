@@ -18,8 +18,8 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "Generador de Propuestas Web & Automatización | Estudios Jurídicos Chile" },
       { name: "description", content: "Herramienta para generar diagnóstico, PRD y propuesta comercial en PDF para estudios jurídicos chilenos. Cumplimiento Ley 21.719 y 19.799." },
-      { property: "og:title", content: "Generador de Propuestas para Estudios Jurídicos (Chile)" },
-      { property: "og:description", content: "Diagnóstico, PRD y presupuesto en UF con automatización e IA legal." },
+      { property: "og:title", content: "Generador de Propuestas Web & Automatización | Estudios Jurídicos Chile" },
+      { property: "og:description", content: "Herramienta para generar diagnóstico, PRD y propuesta comercial en PDF para estudios jurídicos chilenos. Cumplimiento Ley 21.719 y 19.799." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
