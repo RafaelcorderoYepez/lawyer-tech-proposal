@@ -1,0 +1,368 @@
+import { createFileRoute, Link, useParams } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { ArrowLeft, Copy, Save, Download, Send } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Slider } from "@/components/ui/slider";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { downloadMarkdownPDF } from "@/lib/pdf-deliverable";
+import {
+  automationBlueprintMD,
+  buildPricing,
+  clp,
+  commercialProposalMD,
+  execSummaryMD,
+  fmtDate,
+  loadLeads,
+  pricingTotals,
+  uf,
+  upsertLead,
+  websitePRDMD,
+  type Lead,
+  type PricingState,
+} from "@/lib/legaltech";
+import { STATUS_STYLES } from "./admin.index";
+
+export const Route = createFileRoute("/admin/$leadId")({
+  head: () => ({
+    meta: [
+      { title: "Detalle de Diagnóstico — Panel Consultor LegalTech" },
+      { name: "description", content: "Cotizador en UF y generador de entregables para estudios de abogados." },
+      { property: "og:title", content: "Detalle de Diagnóstico — Panel Consultor LegalTech" },
+      { property: "og:description", content: "Motor de precios en UF, PRD, blueprint de automatización y propuesta comercial." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: LeadDetail,
+});
+
+function LeadDetail() {
+  const { leadId } = useParams({ from: "/admin/$leadId" });
+  const [lead, setLead] = useState<Lead | null>(null);
+  const [pricing, setPricing] = useState<PricingState | null>(null);
+  const [pago, setPago] = useState("");
+  const [internas, setInternas] = useState("");
+
+  useEffect(() => {
+    const found = loadLeads().find((l) => l.id === leadId) ?? null;
+    setLead(found);
+    if (found) {
+      setPricing(buildPricing(found));
+      setPago(found.notes?.pago ?? "50% pie a la firma, 50% contra entrega.");
+      setInternas(found.notes?.internas ?? "");
+      if (found.status === "nuevo") {
+        const updated = { ...found, status: "revisado" as const };
+        upsertLead(updated);
+        setLead(updated);
+      }
+    }
+  }, [leadId]);
+
+  const totals = useMemo(() => (pricing ? pricingTotals(pricing) : null), [pricing]);
+
+  const docs = useMemo(() => {
+    if (!lead || !pricing) return null;
+    const l = { ...lead, notes: { pago, internas } };
+    return {
+      resumen: execSummaryMD(l, pricing),
+      prd: websitePRDMD(l, pricing),
+      blueprint: automationBlueprintMD(l, pricing),
+      propuesta: commercialProposalMD(l, pricing),
+    };
+  }, [lead, pricing, pago, internas]);
+
+  const [tab, setTab] = useState<keyof NonNullable<typeof docs>>("resumen");
+
+  if (!lead || !pricing || !totals || !docs) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+          <p className="text-sm text-slate-600">Diagnóstico no encontrado.</p>
+          <Button asChild className="mt-4 bg-[#0047AB] hover:bg-[#003a8c]">
+            <Link to="/admin">Volver al panel</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const save = () => {
+    const updated: Lead = { ...lead, pricing, notes: { pago, internas } };
+    upsertLead(updated);
+    setLead(updated);
+    toast.success("Cambios guardados");
+  };
+
+  const approve = () => {
+    const updated: Lead = { ...lead, pricing, notes: { pago, internas }, status: "enviado" };
+    upsertLead(updated);
+    setLead(updated);
+    toast.success("Propuesta enviada por email", { description: `Enviada a ${lead.contact.email}` });
+  };
+
+  const copyMD = async () => {
+    try {
+      await navigator.clipboard.writeText(docs[tab]);
+      toast.success("Markdown copiado al portapapeles");
+    } catch {
+      toast.error("No fue posible copiar el contenido");
+    }
+  };
+
+  const TITLES: Record<string, string> = {
+    resumen: "Resumen Ejecutivo",
+    prd: "Website & Portal PRD",
+    blueprint: "Legal Automation Blueprint",
+    propuesta: "Propuesta Comercial",
+  };
+
+  const downloadPDF = () => {
+    downloadMarkdownPDF(docs[tab], {
+      title: TITLES[tab],
+      subtitle: `${lead.firm.estudio} · ${fmtDate(new Date().toISOString())}`,
+      fileName: `${tab}-${lead.firm.estudio.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.pdf`,
+    });
+    toast.success("PDF generado");
+  };
+
+  const setItem = (id: string, value: number) =>
+    setPricing({ ...pricing, items: pricing.items.map((i) => (i.id === id ? { ...i, uf: value } : i)) });
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Button asChild variant="ghost" size="icon">
+              <Link to="/admin">
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+            </Button>
+            <div>
+              <h1 className="text-sm font-semibold text-slate-900 sm:text-base">{lead.firm.estudio}</h1>
+              <p className="text-xs text-slate-500">
+                {lead.contact.nombre} · {fmtDate(lead.createdAt)}
+              </p>
+            </div>
+          </div>
+          <Badge className={STATUS_STYLES[lead.status]}>{lead.status.toUpperCase()}</Badge>
+        </div>
+      </header>
+
+      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        {/* COLUMNA IZQUIERDA */}
+        <div className="space-y-6">
+          <Card title="1. Diagnóstico del Cliente">
+            <Section label="Contacto">
+              <Info k="Nombre" v={lead.contact.nombre} />
+              <Info k="Email" v={lead.contact.email} />
+              <Info k="Teléfono" v={lead.contact.telefono} />
+            </Section>
+            <Section label="Datos del negocio">
+              <Info k="Razón social" v={lead.firm.razonSocial} />
+              <Info k="Dirección" v={lead.firm.direccion} />
+              <Info k="Teléfono" v={lead.firm.telefono} />
+              <Info k="Horario" v={lead.firm.horario} />
+              <Info k="Público objetivo" v={lead.firm.publicos.join(", ")} />
+            </Section>
+            <Section label="Presencia web">
+              <Info k="Dominio" v={lead.digital.dominio} />
+              <Info k="Correo" v={lead.digital.correo} />
+              <Info k="Tono" v={lead.digital.tono} />
+              <Info k="Paleta" v={lead.digital.paleta} />
+            </Section>
+            <Section label="Áreas de práctica">
+              <div className="flex flex-wrap gap-2">
+                {lead.areas.length ? (
+                  lead.areas.map((a) => (
+                    <Badge key={a} variant="secondary" className="bg-slate-100 text-slate-700">
+                      {a}
+                    </Badge>
+                  ))
+                ) : (
+                  <span className="text-xs text-slate-400">Sin selección</span>
+                )}
+              </div>
+            </Section>
+            <Section label="Cuellos de botella">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+                {lead.bottlenecks.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </Section>
+            <Section label="Features solicitadas">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+                {lead.features.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+            </Section>
+          </Card>
+
+          <Card title="2. Motor de Precios (UF)">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <NumField label="Base Sitio Web Jurídico" value={pricing.baseSitio} onChange={(v) => setPricing({ ...pricing, baseSitio: v })} />
+              <NumField label="Costo por especialidad / área" value={pricing.porArea} onChange={(v) => setPricing({ ...pricing, porArea: v })} />
+              <NumField label="Automatización (PJUD / Escrituras)" value={pricing.automatizacion} onChange={(v) => setPricing({ ...pricing, automatizacion: v })} />
+              <NumField label="Pasarela de pagos" value={pricing.pasarela} onChange={(v) => setPricing({ ...pricing, pasarela: v })} />
+              <NumField label="Módulo IA Jurisprudencial" value={pricing.iaJuris} onChange={(v) => setPricing({ ...pricing, iaJuris: v })} />
+              <NumField label="Portal de clientes" value={pricing.portal} onChange={(v) => setPricing({ ...pricing, portal: v })} />
+            </div>
+
+            <div className="mt-6 space-y-5">
+              <SliderField
+                label={`Descuento aplicado — ${pricing.descuento}%`}
+                value={pricing.descuento}
+                max={40}
+                onChange={(v) => setPricing({ ...pricing, descuento: v })}
+              />
+              <SliderField
+                label={`Retainer / mantenimiento mensual — ${pricing.retainer}%`}
+                value={pricing.retainer}
+                max={20}
+                onChange={(v) => setPricing({ ...pricing, retainer: v })}
+              />
+            </div>
+
+            <div className="mt-6">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Overrides por línea</p>
+              <div className="space-y-2">
+                {pricing.items.map((i) => (
+                  <div key={i.id} className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
+                    <span className="flex-1 text-sm text-slate-700">{i.label}</span>
+                    <Input
+                      type="number"
+                      value={i.uf}
+                      onChange={(e) => setItem(i.id, Number(e.target.value))}
+                      className="w-24 text-right"
+                    />
+                    <span className="text-xs text-slate-500">UF</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              <Total label="Subtotal" value={uf(totals.subtotal)} sub={clp(totals.subtotal)} />
+              <Total label="Total Proyecto" value={uf(totals.total)} sub={clp(totals.total)} highlight />
+              <Total label="Retainer mensual" value={`${uf(totals.retainer)}/mes`} sub={clp(totals.retainer)} />
+            </div>
+          </Card>
+
+          <Card title="3. Notas y Condiciones">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-xs text-slate-700">Términos de pago</Label>
+                <Textarea rows={3} value={pago} onChange={(e) => setPago(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs text-slate-700">Notas internas del consultor</Label>
+                <Textarea rows={4} value={internas} onChange={(e) => setInternas(e.target.value)} placeholder="Observaciones, riesgos, próximos pasos…" />
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        {/* COLUMNA DERECHA */}
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={copyMD}>
+              <Copy className="mr-1 h-4 w-4" /> Copiar MD
+            </Button>
+            <Button variant="outline" size="sm" onClick={save}>
+              <Save className="mr-1 h-4 w-4" /> Guardar
+            </Button>
+            <Button variant="outline" size="sm" onClick={downloadPDF}>
+              <Download className="mr-1 h-4 w-4" /> Descargar PDF
+            </Button>
+            <Button size="sm" className="ml-auto bg-[#0047AB] hover:bg-[#003a8c]" onClick={approve}>
+              <Send className="mr-1 h-4 w-4" /> Aprobar y Enviar Propuesta por Email
+            </Button>
+          </div>
+
+          <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+              <TabsTrigger value="resumen">1. Resumen</TabsTrigger>
+              <TabsTrigger value="prd">2. Website PRD</TabsTrigger>
+              <TabsTrigger value="blueprint">3. Automation</TabsTrigger>
+              <TabsTrigger value="propuesta">4. Propuesta</TabsTrigger>
+            </TabsList>
+            {(["resumen", "prd", "blueprint", "propuesta"] as const).map((k) => (
+              <TabsContent key={k} value={k}>
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-700">
+                    {docs[k]}
+                  </pre>
+                </div>
+              </TabsContent>
+            ))}
+          </Tabs>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-200 px-5 py-4">
+        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+      </div>
+      <div className="p-5">{children}</div>
+    </div>
+  );
+}
+
+function Section({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="mb-5 last:mb-0">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+      {children}
+    </div>
+  );
+}
+
+function Info({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="flex justify-between gap-4 border-b border-slate-100 py-1.5 text-sm last:border-0">
+      <span className="text-slate-500">{k}</span>
+      <span className="text-right font-medium text-slate-800">{v || "—"}</span>
+    </div>
+  );
+}
+
+function NumField({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  return (
+    <div className="space-y-1.5">
+      <Label className="text-xs text-slate-600">{label}</Label>
+      <Input type="number" value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </div>
+  );
+}
+
+function SliderField({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
+  return (
+    <div className="space-y-2">
+      <Label className="text-xs text-slate-600">{label}</Label>
+      <Slider value={[value]} max={max} step={1} onValueChange={(v) => onChange(v[0])} />
+    </div>
+  );
+}
+
+function Total({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
+  return (
+    <div className={`rounded-xl border p-4 ${highlight ? "border-[#0047AB] bg-[#0047AB] text-white" : "border-slate-200 bg-slate-50"}`}>
+      <p className={`text-xs ${highlight ? "text-white/70" : "text-slate-500"}`}>{label}</p>
+      <p className={`mt-1 text-xl font-semibold ${highlight ? "text-white" : "text-slate-900"}`}>{value}</p>
+      <p className={`text-xs ${highlight ? "text-white/70" : "text-slate-500"}`}>{sub}</p>
+    </div>
+  );
+}
