@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MarkdownView } from "@/components/MarkdownView";
 import { downloadMarkdownPDF } from "@/lib/pdf-deliverable";
 import {
   automationBlueprintMD,
@@ -274,7 +275,7 @@ function LeadDetail() {
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={copyMD}>
-              <Copy className="mr-1 h-4 w-4" /> Copiar MD
+              <Copy className="mr-1 h-4 w-4" /> Copiar / Exportar en MD
             </Button>
             <Button variant="outline" size="sm" onClick={save}>
               <Save className="mr-1 h-4 w-4" /> Guardar
@@ -297,9 +298,9 @@ function LeadDetail() {
             {(["resumen", "prd", "blueprint", "propuesta"] as const).map((k) => (
               <TabsContent key={k} value={k}>
                 <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-700">
-                    {docs[k]}
-                  </pre>
+                  <div className="max-h-[70vh] overflow-auto pr-1">
+                    <MarkdownView markdown={docs[k]} />
+                  </div>
                 </div>
               </TabsContent>
             ))}

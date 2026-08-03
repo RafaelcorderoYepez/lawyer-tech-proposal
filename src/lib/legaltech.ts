@@ -118,15 +118,19 @@ export const DEFAULT_PRICING: Omit<PricingState, "items"> = {
 export function buildPricing(lead: Lead): PricingState {
   if (lead.pricing) return lead.pricing;
   const p = { ...DEFAULT_PRICING };
+  const has = (needle: string) =>
+    [...(lead.features ?? []), ...(lead.addons ?? []), lead.pasarela ?? ""].some((f) =>
+      f.toLowerCase().includes(needle.toLowerCase()),
+    );
   const items: LineItem[] = [
     { id: "base", label: "Sitio Web Corporativo Base + Google Maps + Formulario", uf: p.baseSitio },
     { id: "areas", label: `Landings por área de práctica (${lead.areas.length})`, uf: p.porArea * lead.areas.length },
   ];
-  if (lead.features.some((f) => f.includes("Pasarela"))) items.push({ id: "pago", label: "Pasarela de pagos Webpay / Stripe", uf: p.pasarela });
-  if (lead.features.some((f) => f.includes("Agendamiento"))) items.push({ id: "agenda", label: "Agendamiento de citas y consultas", uf: 6 });
-  if (lead.features.some((f) => f.includes("IA"))) items.push({ id: "ia", label: "Módulo IA Asistente Legal (jurisprudencia interna)", uf: p.iaJuris });
-  if (lead.features.some((f) => f.includes("Portal"))) items.push({ id: "portal", label: "Portal de clientes — estado de causas", uf: p.portal });
-  if (lead.features.some((f) => f.includes("Cotizador"))) items.push({ id: "cotiz", label: "Calculadora / Cotizador de honorarios", uf: 5 });
+  if (has("Pasarela")) items.push({ id: "pago", label: "Pasarela de pagos Webpay / Stripe", uf: p.pasarela });
+  if (has("Agendamiento")) items.push({ id: "agenda", label: "Agendamiento de citas y consultas", uf: 6 });
+  if (has("IA")) items.push({ id: "ia", label: "Módulo IA Asistente Legal (jurisprudencia interna)", uf: p.iaJuris });
+  if (has("Portal")) items.push({ id: "portal", label: "Portal de clientes — estado de causas", uf: p.portal });
+  if (has("Cotizador")) items.push({ id: "cotiz", label: "Calculadora / Cotizador de honorarios", uf: 5 });
   if (lead.bottlenecks.some((b) => b.includes("PJUD"))) items.push({ id: "pjud", label: "Automatización seguimiento de causas (PJUD)", uf: p.automatizacion });
   if (lead.bottlenecks.some((b) => b.includes("contratos"))) items.push({ id: "docs", label: "Generación automática de contratos y escrituras", uf: 12 });
   return { ...p, items };
