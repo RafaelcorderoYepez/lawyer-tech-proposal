@@ -15,8 +15,12 @@ export interface Lead {
     horario: string;
     publicos: string[];
   };
-  digital: { dominio: string; correo: string; tono: string; paleta: string };
+  digital: { dominio: string; correo: string; tono: string; paleta: string; tieneDominio?: boolean };
+  scope?: { website: boolean; automation: boolean };
   areas: string[];
+  areaOtra?: string;
+  addons?: string[];
+  pasarela?: string;
   bottlenecks: string[];
   features: string[];
   pricing?: PricingState;
@@ -44,7 +48,12 @@ export interface PricingState {
 export const UF_CLP = 39250;
 
 export const PUBLICOS = ["Personas", "Pymes", "Startups", "Grandes Empresas", "ONGs"];
-export const TONOS = ["Técnico / Experto", "Formal / Corporativo", "Cercano / Digital"];
+export const TONOS = [
+  "Tradicional / Formal",
+  "Moderno / Cercano",
+  "Técnico / Experto",
+  "Cálido / Consultivo",
+];
 export const PALETAS = [
   "Azul marino / Oro",
   "Gris pizarra / Azul corporativo",
@@ -59,10 +68,28 @@ export const AREAS = [
   "Inmobiliario / Tributario",
   "Propiedad Intelectual",
   "Familia / Civil",
+  "Otra",
+];
+
+export const ADDONS = [
+  "Agendamiento de Citas / Consultas",
+  "Portal de clientes para ver estado de sus causas",
+  "Calculadora / cotizador de honorarios",
+  "Buscador / Asistente de IA para jurisprudencia interna",
+  "Newsletter / Lead capture avanzado",
+];
+
+export const PASARELAS = ["Flow", "Webpay", "Mercado Pago", "Transbank"];
+
+export const BASE_FEATURES = [
+  "Formulario de contacto corporativo",
+  "Integración directa con WhatsApp",
+  "Ubicación e integración con Google Maps",
+  "Widget de accesibilidad WCAG 2.1 AA",
 ];
 
 export const BOTTLENECKS = [
-  "Redacción manual de contratos y escrituras",
+  "Redacción manual de contratos",
   "Seguimiento manual de causas en el PJUD",
   "Cobranza de honorarios",
   "Gestión de expedientes en papel / Drive desorganizado",
