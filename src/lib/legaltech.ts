@@ -340,12 +340,55 @@ ${list(lead.bottlenecks)}`;
 export function commercialProposalMD(lead: Lead, p: PricingState): string {
   const t = pricingTotals(p);
   const rows = p.items.map((i) => `| ${i.label} | ${uf(i.uf)} | ${clp(i.uf)} |`).join("\n");
+  const wantsWeb = lead.scope?.website ?? true;
+  const wantsAuto = lead.scope?.automation ?? lead.bottlenecks.length > 0;
+  const areas = lead.areas.map((a) => (a === "Otra" && lead.areaOtra ? `Otra: ${lead.areaOtra}` : a));
+  const addons = lead.addons ?? lead.features;
+
   return `# 4. Propuesta Comercial — ${lead.firm.estudio}
 
 **Preparada para:** ${lead.contact.nombre} (${lead.contact.email})
-**Razón social:** ${lead.firm.razonSocial}
+**Teléfono de contacto:** ${lead.contact.telefono || "—"}
+**Razón social:** ${lead.firm.razonSocial || "—"}
 **Validez:** 15 días corridos desde la emisión.
 
+## Alcance solicitado
+| Módulo | Estado |
+| --- | --- |
+| Sitio Web Corporativo | ${wantsWeb ? "Solicitado" : "No solicitado"} |
+| Automatización Operativa | ${wantsAuto ? "Solicitada" : "No solicitada"} |
+
+## Datos del cliente
+| Campo | Valor |
+| --- | --- |
+| Nombre del socio / abogado | ${lead.contact.nombre || "—"} |
+| Email corporativo | ${lead.contact.email || "—"} |
+| Teléfono de contacto | ${lead.contact.telefono || "—"} |
+| Estudio / bufete | ${lead.firm.estudio || "—"} |
+| Razón social | ${lead.firm.razonSocial || "—"} |
+| Dirección | ${lead.firm.direccion || "—"} |
+| Teléfono empresa | ${lead.firm.telefono || "—"} |
+| Horario de atención | ${lead.firm.horario || "—"} |
+| Público objetivo | ${lead.firm.publicos.join(", ") || "—"} |
+${wantsWeb ? `| ¿Tiene dominio registrado? | ${lead.digital.tieneDominio ? "Sí" : "No"} |
+| Dominio | ${lead.digital.dominio || "Por registrar"} |
+| Correo corporativo | ${lead.digital.correo || "—"} |
+| Tono de marca | ${lead.digital.tono} |
+| Paleta de colores | ${lead.digital.paleta} |
+| Pasarela de pagos principal | ${lead.pasarela || "No definida"} |` : ""}
+
+${wantsWeb ? `## Áreas de práctica declaradas
+${list(areas)}
+
+## Features base incluidas por defecto en el Sitio Web Base
+${list(BASE_FEATURES)}
+
+## Add-ons avanzados seleccionados
+${list(addons)}
+` : ""}
+${wantsAuto ? `## Cuellos de botella operativos declarados
+${list(lead.bottlenecks)}
+` : "> La propuesta se enfoca únicamente en el sitio web corporativo; no se incluyó automatización operativa.\n"}
 ## Desglose de servicios
 | Ítem | UF | CLP referencial |
 | --- | --- | --- |
