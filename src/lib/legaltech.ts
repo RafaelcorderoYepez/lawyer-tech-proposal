@@ -126,7 +126,7 @@ export function buildPricing(lead: Lead): PricingState {
     { id: "base", label: "Sitio Web Corporativo Base + Google Maps + Formulario", uf: p.baseSitio },
     { id: "areas", label: `Landings por área de práctica (${lead.areas.length})`, uf: p.porArea * lead.areas.length },
   ];
-  if (has("Pasarela")) items.push({ id: "pago", label: "Pasarela de pagos Webpay / Stripe", uf: p.pasarela });
+  if (has("Pasarela")) items.push({ id: "pago", label: `Pasarela de pagos ${lead.pasarela || "Webpay / Stripe"}`, uf: p.pasarela });
   if (has("Agendamiento")) items.push({ id: "agenda", label: "Agendamiento de citas y consultas", uf: 6 });
   if (has("IA")) items.push({ id: "ia", label: "Módulo IA Asistente Legal (jurisprudencia interna)", uf: p.iaJuris });
   if (has("Portal")) items.push({ id: "portal", label: "Portal de clientes — estado de causas", uf: p.portal });

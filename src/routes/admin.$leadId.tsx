@@ -172,18 +172,27 @@ function LeadDetail() {
               <Info k="Horario" v={lead.firm.horario} />
               <Info k="Público objetivo" v={lead.firm.publicos.join(", ")} />
             </Section>
+            <Section label="Alcance solicitado">
+              <Info k="Sitio Web" v={(lead.scope?.website ?? true) ? "Solicitado" : "No solicitado"} />
+              <Info
+                k="Automatización Operativa"
+                v={(lead.scope?.automation ?? lead.bottlenecks.length > 0) ? "Solicitada" : "No solicitada"}
+              />
+            </Section>
             <Section label="Presencia web">
+              <Info k="¿Tiene dominio?" v={lead.digital.tieneDominio === false ? "No" : "Sí"} />
               <Info k="Dominio" v={lead.digital.dominio} />
               <Info k="Correo" v={lead.digital.correo} />
               <Info k="Tono" v={lead.digital.tono} />
               <Info k="Paleta" v={lead.digital.paleta} />
+              <Info k="Pasarela de pagos" v={lead.pasarela || "—"} />
             </Section>
             <Section label="Áreas de práctica">
               <div className="flex flex-wrap gap-2">
                 {lead.areas.length ? (
                   lead.areas.map((a) => (
                     <Badge key={a} variant="secondary" className="bg-slate-100 text-slate-700">
-                      {a}
+                      {a === "Otra" && lead.areaOtra ? `Otra: ${lead.areaOtra}` : a}
                     </Badge>
                   ))
                 ) : (
@@ -198,9 +207,9 @@ function LeadDetail() {
                 ))}
               </ul>
             </Section>
-            <Section label="Features solicitadas">
+            <Section label="Add-ons solicitados">
               <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
-                {lead.features.map((f) => (
+                {(lead.addons ?? lead.features).map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
