@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MarkdownView } from "@/components/MarkdownView";
 import { downloadMarkdownPDF } from "@/lib/pdf-deliverable";
 import {
   automationBlueprintMD,
@@ -171,18 +172,27 @@ function LeadDetail() {
               <Info k="Horario" v={lead.firm.horario} />
               <Info k="Público objetivo" v={lead.firm.publicos.join(", ")} />
             </Section>
+            <Section label="Alcance solicitado">
+              <Info k="Sitio Web" v={(lead.scope?.website ?? true) ? "Solicitado" : "No solicitado"} />
+              <Info
+                k="Automatización Operativa"
+                v={(lead.scope?.automation ?? lead.bottlenecks.length > 0) ? "Solicitada" : "No solicitada"}
+              />
+            </Section>
             <Section label="Presencia web">
+              <Info k="¿Tiene dominio?" v={lead.digital.tieneDominio === false ? "No" : "Sí"} />
               <Info k="Dominio" v={lead.digital.dominio} />
               <Info k="Correo" v={lead.digital.correo} />
               <Info k="Tono" v={lead.digital.tono} />
               <Info k="Paleta" v={lead.digital.paleta} />
+              <Info k="Pasarela de pagos" v={lead.pasarela || "—"} />
             </Section>
             <Section label="Áreas de práctica">
               <div className="flex flex-wrap gap-2">
                 {lead.areas.length ? (
                   lead.areas.map((a) => (
                     <Badge key={a} variant="secondary" className="bg-slate-100 text-slate-700">
-                      {a}
+                      {a === "Otra" && lead.areaOtra ? `Otra: ${lead.areaOtra}` : a}
                     </Badge>
                   ))
                 ) : (
@@ -197,9 +207,9 @@ function LeadDetail() {
                 ))}
               </ul>
             </Section>
-            <Section label="Features solicitadas">
+            <Section label="Add-ons solicitados">
               <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
-                {lead.features.map((f) => (
+                {(lead.addons ?? lead.features).map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
@@ -274,7 +284,7 @@ function LeadDetail() {
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={copyMD}>
-              <Copy className="mr-1 h-4 w-4" /> Copiar MD
+              <Copy className="mr-1 h-4 w-4" /> Copiar / Exportar en MD
             </Button>
             <Button variant="outline" size="sm" onClick={save}>
               <Save className="mr-1 h-4 w-4" /> Guardar
@@ -297,9 +307,9 @@ function LeadDetail() {
             {(["resumen", "prd", "blueprint", "propuesta"] as const).map((k) => (
               <TabsContent key={k} value={k}>
                 <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-700">
-                    {docs[k]}
-                  </pre>
+                  <div className="max-h-[70vh] overflow-auto pr-1">
+                    <MarkdownView markdown={docs[k]} />
+                  </div>
                 </div>
               </TabsContent>
             ))}

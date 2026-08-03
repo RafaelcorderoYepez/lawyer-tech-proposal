@@ -15,8 +15,12 @@ export interface Lead {
     horario: string;
     publicos: string[];
   };
-  digital: { dominio: string; correo: string; tono: string; paleta: string };
+  digital: { dominio: string; correo: string; tono: string; paleta: string; tieneDominio?: boolean };
+  scope?: { website: boolean; automation: boolean };
   areas: string[];
+  areaOtra?: string;
+  addons?: string[];
+  pasarela?: string;
   bottlenecks: string[];
   features: string[];
   pricing?: PricingState;
@@ -44,7 +48,12 @@ export interface PricingState {
 export const UF_CLP = 39250;
 
 export const PUBLICOS = ["Personas", "Pymes", "Startups", "Grandes Empresas", "ONGs"];
-export const TONOS = ["Técnico / Experto", "Formal / Corporativo", "Cercano / Digital"];
+export const TONOS = [
+  "Tradicional / Formal",
+  "Moderno / Cercano",
+  "Técnico / Experto",
+  "Cálido / Consultivo",
+];
 export const PALETAS = [
   "Azul marino / Oro",
   "Gris pizarra / Azul corporativo",
@@ -59,10 +68,28 @@ export const AREAS = [
   "Inmobiliario / Tributario",
   "Propiedad Intelectual",
   "Familia / Civil",
+  "Otra",
+];
+
+export const ADDONS = [
+  "Agendamiento de Citas / Consultas",
+  "Portal de clientes para ver estado de sus causas",
+  "Calculadora / cotizador de honorarios",
+  "Buscador / Asistente de IA para jurisprudencia interna",
+  "Newsletter / Lead capture avanzado",
+];
+
+export const PASARELAS = ["Flow", "Webpay", "Mercado Pago", "Transbank"];
+
+export const BASE_FEATURES = [
+  "Formulario de contacto corporativo",
+  "Integración directa con WhatsApp",
+  "Ubicación e integración con Google Maps",
+  "Widget de accesibilidad WCAG 2.1 AA",
 ];
 
 export const BOTTLENECKS = [
-  "Redacción manual de contratos y escrituras",
+  "Redacción manual de contratos",
   "Seguimiento manual de causas en el PJUD",
   "Cobranza de honorarios",
   "Gestión de expedientes en papel / Drive desorganizado",
@@ -91,15 +118,19 @@ export const DEFAULT_PRICING: Omit<PricingState, "items"> = {
 export function buildPricing(lead: Lead): PricingState {
   if (lead.pricing) return lead.pricing;
   const p = { ...DEFAULT_PRICING };
+  const has = (needle: string) =>
+    [...(lead.features ?? []), ...(lead.addons ?? []), lead.pasarela ?? ""].some((f) =>
+      f.toLowerCase().includes(needle.toLowerCase()),
+    );
   const items: LineItem[] = [
     { id: "base", label: "Sitio Web Corporativo Base + Google Maps + Formulario", uf: p.baseSitio },
     { id: "areas", label: `Landings por área de práctica (${lead.areas.length})`, uf: p.porArea * lead.areas.length },
   ];
-  if (lead.features.some((f) => f.includes("Pasarela"))) items.push({ id: "pago", label: "Pasarela de pagos Webpay / Stripe", uf: p.pasarela });
-  if (lead.features.some((f) => f.includes("Agendamiento"))) items.push({ id: "agenda", label: "Agendamiento de citas y consultas", uf: 6 });
-  if (lead.features.some((f) => f.includes("IA"))) items.push({ id: "ia", label: "Módulo IA Asistente Legal (jurisprudencia interna)", uf: p.iaJuris });
-  if (lead.features.some((f) => f.includes("Portal"))) items.push({ id: "portal", label: "Portal de clientes — estado de causas", uf: p.portal });
-  if (lead.features.some((f) => f.includes("Cotizador"))) items.push({ id: "cotiz", label: "Calculadora / Cotizador de honorarios", uf: 5 });
+  if (has("Pasarela")) items.push({ id: "pago", label: `Pasarela de pagos ${lead.pasarela || "Webpay / Stripe"}`, uf: p.pasarela });
+  if (has("Agendamiento")) items.push({ id: "agenda", label: "Agendamiento de citas y consultas", uf: 6 });
+  if (has("IA")) items.push({ id: "ia", label: "Módulo IA Asistente Legal (jurisprudencia interna)", uf: p.iaJuris });
+  if (has("Portal")) items.push({ id: "portal", label: "Portal de clientes — estado de causas", uf: p.portal });
+  if (has("Cotizador")) items.push({ id: "cotiz", label: "Calculadora / Cotizador de honorarios", uf: 5 });
   if (lead.bottlenecks.some((b) => b.includes("PJUD"))) items.push({ id: "pjud", label: "Automatización seguimiento de causas (PJUD)", uf: p.automatizacion });
   if (lead.bottlenecks.some((b) => b.includes("contratos"))) items.push({ id: "docs", label: "Generación automática de contratos y escrituras", uf: 12 });
   return { ...p, items };
@@ -313,12 +344,55 @@ ${list(lead.bottlenecks)}`;
 export function commercialProposalMD(lead: Lead, p: PricingState): string {
   const t = pricingTotals(p);
   const rows = p.items.map((i) => `| ${i.label} | ${uf(i.uf)} | ${clp(i.uf)} |`).join("\n");
+  const wantsWeb = lead.scope?.website ?? true;
+  const wantsAuto = lead.scope?.automation ?? lead.bottlenecks.length > 0;
+  const areas = lead.areas.map((a) => (a === "Otra" && lead.areaOtra ? `Otra: ${lead.areaOtra}` : a));
+  const addons = lead.addons ?? lead.features;
+
   return `# 4. Propuesta Comercial — ${lead.firm.estudio}
 
 **Preparada para:** ${lead.contact.nombre} (${lead.contact.email})
-**Razón social:** ${lead.firm.razonSocial}
+**Teléfono de contacto:** ${lead.contact.telefono || "—"}
+**Razón social:** ${lead.firm.razonSocial || "—"}
 **Validez:** 15 días corridos desde la emisión.
 
+## Alcance solicitado
+| Módulo | Estado |
+| --- | --- |
+| Sitio Web Corporativo | ${wantsWeb ? "Solicitado" : "No solicitado"} |
+| Automatización Operativa | ${wantsAuto ? "Solicitada" : "No solicitada"} |
+
+## Datos del cliente
+| Campo | Valor |
+| --- | --- |
+| Nombre del socio / abogado | ${lead.contact.nombre || "—"} |
+| Email corporativo | ${lead.contact.email || "—"} |
+| Teléfono de contacto | ${lead.contact.telefono || "—"} |
+| Estudio / bufete | ${lead.firm.estudio || "—"} |
+| Razón social | ${lead.firm.razonSocial || "—"} |
+| Dirección | ${lead.firm.direccion || "—"} |
+| Teléfono empresa | ${lead.firm.telefono || "—"} |
+| Horario de atención | ${lead.firm.horario || "—"} |
+| Público objetivo | ${lead.firm.publicos.join(", ") || "—"} |
+${wantsWeb ? `| ¿Tiene dominio registrado? | ${lead.digital.tieneDominio ? "Sí" : "No"} |
+| Dominio | ${lead.digital.dominio || "Por registrar"} |
+| Correo corporativo | ${lead.digital.correo || "—"} |
+| Tono de marca | ${lead.digital.tono} |
+| Paleta de colores | ${lead.digital.paleta} |
+| Pasarela de pagos principal | ${lead.pasarela || "No definida"} |` : ""}
+
+${wantsWeb ? `## Áreas de práctica declaradas
+${list(areas)}
+
+## Features base incluidas por defecto en el Sitio Web Base
+${list(BASE_FEATURES)}
+
+## Add-ons avanzados seleccionados
+${list(addons)}
+` : ""}
+${wantsAuto ? `## Cuellos de botella operativos declarados
+${list(lead.bottlenecks)}
+` : "> La propuesta se enfoca únicamente en el sitio web corporativo; no se incluyó automatización operativa.\n"}
 ## Desglose de servicios
 | Ítem | UF | CLP referencial |
 | --- | --- | --- |
