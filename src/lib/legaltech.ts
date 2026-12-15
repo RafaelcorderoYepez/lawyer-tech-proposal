@@ -274,6 +274,9 @@ export function websitePRDMD(lead: Lead, p: PricingState): string {
 ## Objetivo del producto
 Sitio web corporativo + portal privado de seguimiento de causas para clientes del estudio.
 
+## Propuesta de valor / concepto
+${lead.firm.propuestaValor || "(Por definir con el cliente)"}
+
 ## Identidad
 - Paleta: ${lead.digital.paleta}
 - Tono de comunicación: ${lead.digital.tono}
