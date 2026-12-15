@@ -21,6 +21,7 @@ import {
   upsertLead,
   type Lead,
 } from "@/lib/legaltech";
+import { submitLead } from "@/lib/lead-sync";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -130,6 +131,17 @@ function DiagnosticoPage() {
       notes: { pago: "50% pie a la firma, 50% contra entrega.", internas: "" },
     };
     upsertLead(lead);
+    submitLead({
+      sector: "abogados",
+      source: "lawyer-tech-proposal",
+      contact_name: data.contact.nombre,
+      company_name: data.firm.estudio,
+      email: data.contact.email,
+      phone: data.contact.telefono,
+      wants_website: data.scope.website,
+      wants_automation: data.scope.automation,
+      answers: lead,
+    });
     setDone(true);
     toast.success("Diagnóstico enviado", { description: "Un consultor revisará su caso en 48 horas hábiles." });
   };
