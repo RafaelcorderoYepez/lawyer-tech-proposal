@@ -5,6 +5,7 @@ import { Scale, LogOut, Users, Sparkles, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ConsultantGate, signOutConsultant } from "@/lib/consultant-auth";
 import { fmtDate, loadLeads, type Lead, type LeadStatus } from "@/lib/legaltech";
 
 export const Route = createFileRoute("/admin/")({
@@ -31,6 +32,15 @@ export const STATUS_STYLES: Record<LeadStatus, string> = {
 const STATUS_LABEL: Record<LeadStatus, string> = { nuevo: "Nuevo", revisado: "Revisado", enviado: "Enviado" };
 
 function AdminPanel() {
+  const navigate = useNavigate();
+  return (
+    <ConsultantGate onExit={() => navigate({ to: "/" })}>
+      <AdminPanelContent />
+    </ConsultantGate>
+  );
+}
+
+function AdminPanelContent() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const navigate = useNavigate();
 
@@ -49,7 +59,7 @@ function AdminPanel() {
         title="Panel Consultor"
         subtitle="Revisión de Diagnósticos LegalTech"
         right={
-          <Button variant="outline" size="sm" className={headerButtonClass} onClick={() => navigate({ to: "/" })}>
+          <Button variant="outline" size="sm" className={headerButtonClass} onClick={() => { void signOutConsultant(); navigate({ to: "/" }); }}>
             <LogOut className="size-4" /> Salir
           </Button>
         }

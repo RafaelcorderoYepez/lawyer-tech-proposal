@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useParams } from "@tanstack/react-router";
+import { ConsultantGate } from "@/lib/consultant-auth";
 import { SurveyHeader, headerButtonClass } from "@/components/survey-kit";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -45,6 +46,15 @@ export const Route = createFileRoute("/admin/$leadId")({
 });
 
 function LeadDetail() {
+  const navigate = useNavigate();
+  return (
+    <ConsultantGate onExit={() => navigate({ to: "/" })}>
+      <LeadDetailContent />
+    </ConsultantGate>
+  );
+}
+
+function LeadDetailContent() {
   const { leadId } = useParams({ from: "/admin/$leadId" });
   const [lead, setLead] = useState<Lead | null>(null);
   const [pricing, setPricing] = useState<PricingState | null>(null);
