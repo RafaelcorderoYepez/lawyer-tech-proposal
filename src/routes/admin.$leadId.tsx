@@ -193,7 +193,7 @@ function LeadDetailContent() {
               <Info k="Correo" v={lead.digital.correo} />
               <Info k="Tono" v={lead.digital.tono} />
               <Info k="Paleta" v={lead.digital.paleta} />
-              <Info k="Pasarela de pagos" v={lead.pasarela || "—"} />
+              <Info k="Pasarelas de pago" v={(lead.pasarelas?.length ? lead.pasarelas : lead.pasarela ? [lead.pasarela] : []).join(", ") || "—"} />
             </Section>
             <Section label="Áreas de práctica">
               <div className="flex flex-wrap gap-2">
@@ -222,6 +222,15 @@ function LeadDetailContent() {
                 ))}
               </ul>
             </Section>
+            {(lead.aiModules ?? []).length > 0 && (
+              <Section label="Módulos de IA solicitados">
+                <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                  {(lead.aiModules ?? []).map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+              </Section>
+            )}
           </Card>
 
           <Card title="2. Motor de Precios (UF)">

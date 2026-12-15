@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { OptionPicker, SurveyHeader, SurveyHero, SurveyStepper, ToggleRow, headerButtonClass, heroSubtitle } from "@/components/survey-kit";
+import { OptionPicker, PALETTE_CUSTOM_LABEL, SurveyHeader, isOtherEntry, SurveyHero, SurveyStepper, ToggleRow, headerButtonClass, heroSubtitle } from "@/components/survey-kit";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Scale, ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck, Globe, Bot } from "lucide-react";
@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   ADDONS,
+  AI_MODULE_OPTIONS,
   AREAS,
   BOTTLENECKS,
   PALETAS,
@@ -61,7 +61,8 @@ type FormState = {
   areas: string[];
   areaOtra: string;
   addons: string[];
-  pasarela: string;
+  pasarelas: string[];
+  aiModules: string[];
   bottlenecks: string[];
 };
 
@@ -73,7 +74,8 @@ const emptyForm = (): FormState => ({
   areas: [],
   areaOtra: "",
   addons: [],
-  pasarela: "",
+  pasarelas: [],
+  aiModules: [],
   bottlenecks: [],
 });
 
@@ -105,7 +107,9 @@ function DiagnosticoPage() {
 
   const submit = () => {
     const features = [...data.addons];
-    if (data.pasarela) features.push(`Pasarela de pagos ${data.pasarela}`);
+    const gateways = data.pasarelas.filter((g) => !isOtherEntry(g));
+    if (gateways.length) features.push(`Pasarela de pagos ${gateways.join(", ")}`);
+    features.push(...data.aiModules);
     const lead: Lead = {
       id: `lead-${Date.now()}`,
       createdAt: new Date().toISOString(),
@@ -123,7 +127,8 @@ function DiagnosticoPage() {
       areas: data.scope.website ? data.areas : [],
       areaOtra: data.areaOtra,
       addons: data.scope.website ? data.addons : [],
-      pasarela: data.scope.website ? data.pasarela : "",
+      pasarelas: data.scope.website ? data.pasarelas : [],
+      aiModules: data.scope.website ? data.aiModules : [],
       bottlenecks: data.scope.automation ? data.bottlenecks : [],
       features: data.scope.website ? features : [],
       notes: { pago: "50% pie a la firma, 50% contra entrega.", internas: "" },
@@ -167,21 +172,16 @@ function DiagnosticoPage() {
               {data.firm.estudio || "su estudio"} y le enviaremos la propuesta a {data.contact.email} en 48 horas
               hábiles.
             </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setData(emptyForm());
-                  setIndex(0);
-                  setDone(false);
-                }}
-              >
-                Enviar otro diagnóstico
-              </Button>
-              <Button asChild >
-                <Link to="/admin">Ir al Panel Consultor</Link>
-              </Button>
-            </div>
+            <Button
+              className="mt-6"
+              onClick={() => {
+                setData(emptyForm());
+                setIndex(0);
+                setDone(false);
+              }}
+            >
+              Volver
+            </Button>
           </div>
         ) : (
           <>
@@ -202,7 +202,7 @@ function DiagnosticoPage() {
                 {current === "firma" && "Datos de la firma o estudio"}
                 {current === "branding" && "Presencia digital y branding"}
                 {current === "areas" && "Áreas de práctica"}
-                {current === "features" && "Funcionalidades avanzadas, Pagos"}
+                {current === "features" && "Funcionalidades avanzadas, Pagos e IA"}
                 {current === "automatizacion" && "Automatización operativa"}
               </h3>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -212,7 +212,7 @@ function DiagnosticoPage() {
                 {current === "branding" && "Cómo se ve hoy su estudio en internet."}
                 {current === "areas" && "Seleccione todas las especialidades que ejerce el estudio."}
                 {current === "features" &&
-                  "Formulario de contacto, WhatsApp, Google Maps y widget de accesibilidad ya vienen incluidos en el sitio base. Aquí marque add-ons avanzados y la pasarela de pagos principal."}
+                  "Formulario de contacto, WhatsApp, Google Maps y widget de accesibilidad ya vienen incluidos en el sitio base. Aquí marque add-ons avanzados, pasarelas de pago y módulos de IA."}
                 {current === "automatizacion" &&
                   "Además del sitio, ¿quiere incluir un roadmap de automatización operativa (SII, conciliación bancaria, remuneraciones, RPA)?"}
               </p>
@@ -359,6 +359,7 @@ function DiagnosticoPage() {
                         options={PALETAS}
                         value={data.digital.paleta}
                         onChange={(v) => setData({ ...data, digital: { ...data.digital, paleta: v } })}
+                        custom={PALETTE_CUSTOM_LABEL}
                       />
                     </Field>
                   </div>
@@ -395,20 +396,26 @@ function DiagnosticoPage() {
                         onChange={(v) => setData({ ...data, addons: v })}
                       />
                     </div>
-                    <Field label="Pasarela de pagos principal">
-                      <Select value={data.pasarela} onValueChange={(v) => setData({ ...data, pasarela: v })}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Seleccione una pasarela" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {PASARELAS.map((p) => (
-                            <SelectItem key={p} value={p}>
-                              {p}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </Field>
+                    <div>
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        Pasarelas de pago
+                      </p>
+                      <OptionGrid
+                        options={PASARELAS}
+                        selected={data.pasarelas}
+                        onChange={(v) => setData({ ...data, pasarelas: v })}
+                      />
+                    </div>
+                    <div>
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        Módulos de IA
+                      </p>
+                      <OptionGrid
+                        options={AI_MODULE_OPTIONS}
+                        selected={data.aiModules}
+                        onChange={(v) => setData({ ...data, aiModules: v })}
+                      />
+                    </div>
                   </div>
                 )}
 

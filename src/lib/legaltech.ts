@@ -23,7 +23,12 @@ export interface Lead {
   areas: string[];
   areaOtra?: string;
   addons?: string[];
+  /** Legado: leads antiguos guardaban una sola pasarela. */
   pasarela?: string;
+  /** Pasarelas de pago de interés (selección múltiple; admite "Otros"). */
+  pasarelas?: string[];
+  /** Módulos de IA de interés (selección múltiple; admite "Otros"). */
+  aiModules?: string[];
   bottlenecks: string[];
   features: string[];
   pricing?: PricingState;
@@ -78,11 +83,20 @@ export const ADDONS = [
   "Agendamiento de Citas / Consultas",
   "Portal de clientes para ver estado de sus causas",
   "Calculadora / cotizador de honorarios",
-  "Buscador / Asistente de IA para jurisprudencia interna",
   "Newsletter / Lead capture avanzado",
 ];
 
 export const PASARELAS = ["Flow", "Webpay", "Mercado Pago", "Transbank"];
+
+/** Módulos de IA que puede solicitar el estudio (UF por módulo; "ia" usa la tarifa `iaJuris`). */
+export const AI_MODULES: { id: string; label: string; uf: number }[] = [
+  { id: "ia-asistente", label: "Asistente virtual legal 24/7 (FAQ y calificación de consultas)", uf: 18 },
+  { id: "ia", label: "Buscador / Asistente de IA para jurisprudencia interna", uf: 22 },
+  { id: "ia-resumen", label: "Resumen automático de expedientes y escritos", uf: 16 },
+  { id: "ia-redaccion", label: "Redacción asistida de contratos y escritos", uf: 18 },
+  { id: "ia-ocr", label: "Clasificador IA de documentos (OCR)", uf: 14 },
+];
+export const AI_MODULE_OPTIONS = AI_MODULES.map((m) => m.label);
 
 export const BASE_FEATURES = [
   "Formulario de contacto corporativo",
@@ -134,9 +148,21 @@ export function buildPricing(lead: Lead): PricingState {
     { id: "base", label: "Sitio Web Corporativo Base + Google Maps + Formulario", uf: p.baseSitio },
     { id: "areas", label: `Landings por área de práctica (${areas.length})`, uf: p.porArea * areas.length },
   ];
-  if (has("Pasarela")) items.push({ id: "pago", label: `Pasarela de pagos ${lead.pasarela || "Webpay / Stripe"}`, uf: p.pasarela });
+  const gateways = reg(lead.pasarelas?.length ? lead.pasarelas : lead.pasarela ? [lead.pasarela] : []);
+  if (gateways.length > 0 || has("Pasarela"))
+    items.push({ id: "pago", label: `Pasarela de pagos ${gateways.join(", ") || "Webpay / Stripe"}`, uf: p.pasarela });
   if (has("Agendamiento")) items.push({ id: "agenda", label: "Agendamiento de citas y consultas", uf: 6 });
-  if (has("IA")) items.push({ id: "ia", label: "Módulo IA Asistente Legal (jurisprudencia interna)", uf: p.iaJuris });
+  const ai = reg(lead.aiModules);
+  AI_MODULES.filter((m) => ai.includes(m.label)).forEach((m) =>
+    items.push({
+      id: m.id,
+      label: m.id === "ia" ? "Módulo IA Asistente Legal (jurisprudencia interna)" : `Módulo IA: ${m.label}`,
+      uf: m.id === "ia" ? p.iaJuris : m.uf,
+    }),
+  );
+  // Leads antiguos: el módulo de IA venía como add-on.
+  if (lead.aiModules === undefined && has("Asistente de IA"))
+    items.push({ id: "ia", label: "Módulo IA Asistente Legal (jurisprudencia interna)", uf: p.iaJuris });
   if (has("Portal")) items.push({ id: "portal", label: "Portal de clientes — estado de causas", uf: p.portal });
   if (has("Cotizador")) items.push({ id: "cotiz", label: "Calculadora / Cotizador de honorarios", uf: 5 });
   const bn = reg(lead.bottlenecks);
@@ -148,6 +174,8 @@ export function buildPricing(lead: Lead): PricingState {
       items.push({ id: `otro-${cat}-${i}`, label: `Otros (${cat}): ${t || "sin especificar"}`, uf: UF_OTROS }),
     );
   others("área de práctica", lead.areas);
+  others("pasarela de pago", lead.pasarelas);
+  others("módulo IA", lead.aiModules);
   others("add-on", lead.addons);
   others("funcionalidad", lead.features);
   others("automatización", lead.bottlenecks);
@@ -304,7 +332,10 @@ ${lead.areas.map((a) => `  - ${a}`).join("\n") || "  - (Por definir)"}
 - Registro de auditoría de accesos a expedientes (secreto profesional)
 
 ## Integraciones
-${list(lead.features)}
+${list(lead.features.filter((f) => !(lead.aiModules ?? []).includes(f)))}
+
+## Módulos de IA
+${list(lead.aiModules ?? [])}
 
 ## Presupuesto asociado
 - Base sitio jurídico: ${uf(p.baseSitio)}
@@ -401,7 +432,7 @@ ${wantsWeb ? `| ¿Tiene dominio registrado? | ${lead.digital.tieneDominio ? "Sí
 | Correo corporativo | ${lead.digital.correo || "—"} |
 | Tono de marca | ${lead.digital.tono} |
 | Paleta de colores | ${lead.digital.paleta} |
-| Pasarela de pagos principal | ${lead.pasarela || "No definida"} |` : ""}
+| Pasarelas de pago | ${(lead.pasarelas?.length ? lead.pasarelas : lead.pasarela ? [lead.pasarela] : []).join(", ") || "No definidas"} |` : ""}
 
 ${wantsWeb ? `## Áreas de práctica declaradas
 ${list(areas)}
@@ -411,6 +442,9 @@ ${list(BASE_FEATURES)}
 
 ## Add-ons avanzados seleccionados
 ${list(addons)}
+
+## Módulos de IA solicitados
+${list(lead.aiModules ?? [])}
 ` : ""}
 ${wantsAuto ? `## Cuellos de botella operativos declarados
 ${list(lead.bottlenecks)}
