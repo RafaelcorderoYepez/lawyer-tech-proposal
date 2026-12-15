@@ -14,6 +14,8 @@ export interface Lead {
     direccion: string;
     telefono: string;
     horario: string;
+    /** Propuesta de valor / concepto del negocio (entra al PRD del sitio). */
+    propuestaValor?: string;
     publicos: string[];
   };
   digital: { dominio: string; correo: string; tono: string; paleta: string; tieneDominio?: boolean };
@@ -389,6 +391,7 @@ export function commercialProposalMD(lead: Lead, p: PricingState): string {
 | Dirección | ${lead.firm.direccion || "—"} |
 | Teléfono empresa | ${lead.firm.telefono || "—"} |
 | Horario de atención | ${lead.firm.horario || "—"} |
+| Propuesta de valor / concepto | ${lead.firm.propuestaValor || "—"} |
 | Público objetivo | ${lead.firm.publicos.join(", ") || "—"} |
 ${wantsWeb ? `| ¿Tiene dominio registrado? | ${lead.digital.tieneDominio ? "Sí" : "No"} |
 | Dominio | ${lead.digital.dominio || "Por registrar"} |

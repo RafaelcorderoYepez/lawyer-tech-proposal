@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Scale, ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck, Globe, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -54,7 +55,7 @@ const STEP_LABELS: Record<StepKey, string> = {
 
 type FormState = {
   contact: { nombre: string; email: string; telefono: string };
-  firm: { estudio: string; razonSocial: string; direccion: string; telefono: string; horario: string; publicos: string[] };
+  firm: { estudio: string; razonSocial: string; direccion: string; telefono: string; horario: string; propuestaValor: string; publicos: string[] };
   digital: { tieneDominio: boolean; dominio: string; correo: string; tono: string; paleta: string };
   scope: { website: boolean; automation: boolean };
   areas: string[];
@@ -66,7 +67,7 @@ type FormState = {
 
 const emptyForm = (): FormState => ({
   contact: { nombre: "", email: "", telefono: "" },
-  firm: { estudio: "", razonSocial: "", direccion: "", telefono: "", horario: "Lun a Vie 09:00–20:00 · Sáb 10:00–14:00", publicos: [] },
+  firm: { estudio: "", razonSocial: "", direccion: "", telefono: "", horario: "Lun a Vie 09:00–20:00 · Sáb 10:00–14:00", propuestaValor: "", publicos: [] },
   digital: { tieneDominio: true, dominio: "", correo: "", tono: TONOS[0], paleta: PALETAS[0] },
   scope: { website: true, automation: false },
   areas: [],
@@ -280,6 +281,14 @@ function DiagnosticoPage() {
                           value={data.firm.horario}
                           onChange={(e) => setData({ ...data, firm: { ...data.firm, horario: e.target.value } })}
                           placeholder="Lun a Vie, 09:00 – 18:00"
+                        />
+                      </Field>
+                      <Field label="Propuesta de valor / concepto" className="sm:col-span-2">
+                        <Textarea
+                          rows={3}
+                          value={data.firm.propuestaValor}
+                          onChange={(e) => setData({ ...data, firm: { ...data.firm, propuestaValor: e.target.value } })}
+                          placeholder="Ej.: Defensa laboral cercana, con honorarios claros y atención online"
                         />
                       </Field>
                       <Field label="Público objetivo" className="sm:col-span-2">
