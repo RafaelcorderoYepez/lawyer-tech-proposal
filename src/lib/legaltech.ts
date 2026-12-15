@@ -1,3 +1,4 @@
+import { isOtherEntry, splitOthers } from "@/components/survey-kit";
 // Dominio: Consultoría Tecnológica para Estudios de Abogados (Chile)
 
 export type LeadStatus = "nuevo" | "revisado" | "enviado";
@@ -115,24 +116,39 @@ export const DEFAULT_PRICING: Omit<PricingState, "items"> = {
   retainer: 6,
 };
 
+/** Valor por defecto (UF) de cada ítem "Otros" marcado; el consultor lo edita en el motor. */
+export const UF_OTROS = 10;
+
 export function buildPricing(lead: Lead): PricingState {
   if (lead.pricing) return lead.pricing;
   const p = { ...DEFAULT_PRICING };
+  const reg = (l: string[] | undefined) => (l ?? []).filter((x) => !isOtherEntry(x));
   const has = (needle: string) =>
-    [...(lead.features ?? []), ...(lead.addons ?? []), lead.pasarela ?? ""].some((f) =>
+    [...reg(lead.features), ...reg(lead.addons), lead.pasarela ?? ""].some((f) =>
       f.toLowerCase().includes(needle.toLowerCase()),
     );
+  const areas = reg(lead.areas);
   const items: LineItem[] = [
     { id: "base", label: "Sitio Web Corporativo Base + Google Maps + Formulario", uf: p.baseSitio },
-    { id: "areas", label: `Landings por área de práctica (${lead.areas.length})`, uf: p.porArea * lead.areas.length },
+    { id: "areas", label: `Landings por área de práctica (${areas.length})`, uf: p.porArea * areas.length },
   ];
   if (has("Pasarela")) items.push({ id: "pago", label: `Pasarela de pagos ${lead.pasarela || "Webpay / Stripe"}`, uf: p.pasarela });
   if (has("Agendamiento")) items.push({ id: "agenda", label: "Agendamiento de citas y consultas", uf: 6 });
   if (has("IA")) items.push({ id: "ia", label: "Módulo IA Asistente Legal (jurisprudencia interna)", uf: p.iaJuris });
   if (has("Portal")) items.push({ id: "portal", label: "Portal de clientes — estado de causas", uf: p.portal });
   if (has("Cotizador")) items.push({ id: "cotiz", label: "Calculadora / Cotizador de honorarios", uf: 5 });
-  if (lead.bottlenecks.some((b) => b.includes("PJUD"))) items.push({ id: "pjud", label: "Automatización seguimiento de causas (PJUD)", uf: p.automatizacion });
-  if (lead.bottlenecks.some((b) => b.includes("contratos"))) items.push({ id: "docs", label: "Generación automática de contratos y escrituras", uf: 12 });
+  const bn = reg(lead.bottlenecks);
+  if (bn.some((b) => b.includes("PJUD"))) items.push({ id: "pjud", label: "Automatización seguimiento de causas (PJUD)", uf: p.automatizacion });
+  if (bn.some((b) => b.includes("contratos"))) items.push({ id: "docs", label: "Generación automática de contratos y escrituras", uf: 12 });
+  /** Cada "Otros" marcado es una línea aparte, editable por el consultor. */
+  const others = (cat: string, list: string[] | undefined) =>
+    splitOthers(list ?? []).others.forEach((t, i) =>
+      items.push({ id: `otro-${cat}-${i}`, label: `Otros (${cat}): ${t || "sin especificar"}`, uf: UF_OTROS }),
+    );
+  others("área de práctica", lead.areas);
+  others("add-on", lead.addons);
+  others("funcionalidad", lead.features);
+  others("automatización", lead.bottlenecks);
   return { ...p, items };
 }
 

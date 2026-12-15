@@ -328,6 +328,18 @@ export function ChoiceCard({ active, label, onClick }: { active: boolean; label:
  */
 export const OTHER_PREFIX = "Otros:";
 
+/** ¿Es la entrada "Otros" (con o sin texto)? */
+export const isOtherEntry = (v: string) => v === "Otros" || v.startsWith(OTHER_PREFIX);
+/** Texto libre de una entrada "Otros: texto" (vacío si no lo hay). */
+export const otherText = (v: string) => (v.startsWith(OTHER_PREFIX) ? v.slice(OTHER_PREFIX.length).trim() : "");
+/** Separa una lista en opciones regulares y entradas "Otros". */
+export const splitOthers = (list: readonly string[]) => ({
+  regular: list.filter((v) => !isOtherEntry(v)),
+  others: list.filter(isOtherEntry).map(otherText),
+});
+/** Precio unitario por defecto de un ítem "Otros" (CLP, editable por el consultor). */
+export const OTHER_DEFAULT_PRICE = 500_000;
+
 export function OptionPicker({
   options,
   value,
