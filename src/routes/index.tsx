@@ -1,14 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { SurveyHeader, SurveyStepper, headerButtonClass } from "@/components/survey-kit";
+import { OptionPicker, SurveyHeader, SurveyHero, SurveyStepper, ToggleRow, headerButtonClass, heroSubtitle } from "@/components/survey-kit";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Scale, ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck, Globe, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Switch } from "@/components/ui/switch";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   ADDONS,
@@ -69,7 +66,7 @@ type FormState = {
 
 const emptyForm = (): FormState => ({
   contact: { nombre: "", email: "", telefono: "" },
-  firm: { estudio: "", razonSocial: "", direccion: "", telefono: "", horario: "", publicos: [] },
+  firm: { estudio: "", razonSocial: "", direccion: "", telefono: "", horario: "Lun a Vie 09:00–20:00 · Sáb 10:00–14:00", publicos: [] },
   digital: { tieneDominio: true, dominio: "", correo: "", tono: TONOS[0], paleta: PALETAS[0] },
   scope: { website: true, automation: false },
   areas: [],
@@ -188,13 +185,11 @@ function DiagnosticoPage() {
         ) : (
           <>
             <div className="mb-6">
-              <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                Diagnóstico Gratuito de Modernización
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Un consultor revisará sus respuestas y le enviará una propuesta a medida en 48 horas hábiles.
-              </p>
-              <div className="mt-6">
+              <SurveyHero
+                title="Diagnóstico tecnológico de su estudio"
+                subtitle={heroSubtitle(steps.length, "estudio jurídico")}
+              />
+              <div className="mt-8">
                 <SurveyStepper steps={steps.map((k) => STEP_LABELS[k])} current={stepNumber - 1} />
               </div>
               <div className="mt-6 border-t border-border" />
@@ -301,7 +296,7 @@ function DiagnosticoPage() {
                     <div className="border-t border-border pt-5">
                       <p className="text-sm font-medium text-foreground">¿Qué alcance quiere solicitar?</p>
                       <SwitchCard
-                        icon={<Globe className="h-5 w-5" />}
+                        icon={<Globe className="size-5" />}
                         title="Solicitar Sitio Web"
                         detail="Sitio corporativo completo con páginas core, Google Maps, WhatsApp, formulario, widget de accesibilidad WCAG 2.1 AA y add-ons opcionales."
                         checked={data.scope.website}
@@ -314,25 +309,16 @@ function DiagnosticoPage() {
                 {current === "branding" && (
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="¿Tiene dominio registrado?" className="sm:col-span-2">
-                      <RadioGroup
-                        value={data.digital.tieneDominio ? "si" : "no"}
-                        onValueChange={(v) =>
+                      <OptionPicker
+                        options={["Sí", "No"]}
+                        value={data.digital.tieneDominio ? "Sí" : "No"}
+                        onChange={(v) =>
                           setData({
                             ...data,
-                            digital: { ...data.digital, tieneDominio: v === "si", dominio: v === "si" ? data.digital.dominio : "" },
+                            digital: { ...data.digital, tieneDominio: v === "Sí", dominio: v === "Sí" ? data.digital.dominio : "" },
                           })
                         }
-                        className="flex gap-6"
-                      >
-                        <div className="flex items-center gap-2">
-                          <RadioGroupItem value="si" id="dom-si" />
-                          <Label htmlFor="dom-si" className="text-sm text-foreground/80">Sí</Label>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <RadioGroupItem value="no" id="dom-no" />
-                          <Label htmlFor="dom-no" className="text-sm text-foreground/80">No</Label>
-                        </div>
-                      </RadioGroup>
+                      />
                     </Field>
 
                     {data.digital.tieneDominio && (
@@ -354,39 +340,19 @@ function DiagnosticoPage() {
                       />
                     </Field>
 
-                    <Field label="Tono de marca">
-                      <Select
+                    <Field label="Tono de marca" className="sm:col-span-2">
+                      <OptionPicker
+                        options={TONOS}
                         value={data.digital.tono}
-                        onValueChange={(v) => setData({ ...data, digital: { ...data.digital, tono: v } })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Seleccione un tono" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {TONOS.map((t) => (
-                            <SelectItem key={t} value={t}>
-                              {t}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        onChange={(v) => setData({ ...data, digital: { ...data.digital, tono: v } })}
+                      />
                     </Field>
-                    <Field label="Paleta de colores">
-                      <Select
+                    <Field label="Paleta de colores" className="sm:col-span-2">
+                      <OptionPicker
+                        options={PALETAS}
                         value={data.digital.paleta}
-                        onValueChange={(v) => setData({ ...data, digital: { ...data.digital, paleta: v } })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Seleccione una paleta" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {PALETAS.map((p) => (
-                            <SelectItem key={p} value={p}>
-                              {p}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        onChange={(v) => setData({ ...data, digital: { ...data.digital, paleta: v } })}
+                      />
                     </Field>
                   </div>
                 )}
@@ -443,7 +409,7 @@ function DiagnosticoPage() {
                   <div className="space-y-5">
                     <p className="text-sm font-medium text-foreground">¿Quiere solicitar Automatización Operativa?</p>
                     <SwitchCard
-                      icon={<Bot className="h-5 w-5" />}
+                      icon={<Bot className="size-5" />}
                       title="Solicitar Automatización Operativa"
                       detail="Diagnóstico de cuellos de botella y roadmap modular por fases"
                       checked={data.scope.automation}
@@ -517,23 +483,8 @@ function SwitchCard({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <div
-      className={`mt-3 flex items-start gap-4 rounded-xl border p-4 transition-colors ${
-        checked ? "border-primary bg-primary/8" : "border-border bg-card"
-      }`}
-    >
-      <div
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-          checked ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-        }`}
-      >
-        {icon}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-foreground">{title}</p>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{detail}</p>
-      </div>
-      <Switch checked={checked} onCheckedChange={onChange} className="mt-1" />
+    <div className="mt-3">
+      <ToggleRow icon={icon} title={title} subtitle={detail} checked={checked} onChange={onChange} />
     </div>
   );
 }
@@ -557,25 +508,14 @@ function OptionGrid({
   onToggle: (v: string) => void;
 }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      {options.map((opt) => {
-        const active = selected.includes(opt);
-        return (
-          <button
-            key={opt}
-            type="button"
-            onClick={() => onToggle(opt)}
-            className={`flex items-start gap-3 rounded-xl border p-3 text-left text-sm transition-colors ${
-              active
-                ? "border-primary bg-primary/8 text-foreground"
-                : "border-border bg-card text-foreground/80 hover:border-primary/40"
-            }`}
-          >
-            <Checkbox checked={active} className="mt-0.5 pointer-events-none" />
-            <span>{opt}</span>
-          </button>
-        );
-      })}
-    </div>
+    <OptionPicker
+      options={options}
+      value={selected}
+      multiple
+      onChange={(next: string[]) => {
+        const changed = [...next.filter((x) => !selected.includes(x)), ...selected.filter((x) => !next.includes(x))][0];
+        if (changed) onToggle(changed);
+      }}
+    />
   );
 }
