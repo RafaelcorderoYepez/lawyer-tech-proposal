@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { SurveyHeader, headerButtonClass } from "@/components/survey-kit";
 import { useEffect, useState } from "react";
 import { Scale, LogOut, Users, Sparkles, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,9 +23,9 @@ export const Route = createFileRoute("/admin/")({
 });
 
 export const STATUS_STYLES: Record<LeadStatus, string> = {
-  nuevo: "bg-blue-100 text-blue-800 hover:bg-blue-100",
-  revisado: "bg-sky-100 text-sky-800 hover:bg-sky-100",
-  enviado: "bg-emerald-100 text-emerald-800 hover:bg-emerald-100",
+  nuevo: "bg-primary/15 text-primary hover:bg-primary/15",
+  revisado: "bg-accent text-accent-foreground hover:bg-accent",
+  enviado: "bg-success/15 text-success hover:bg-success/15",
 };
 
 const STATUS_LABEL: Record<LeadStatus, string> = { nuevo: "Nuevo", revisado: "Revisado", enviado: "Enviado" };
@@ -43,22 +44,16 @@ function AdminPanel() {
 
   return (
     <div className="min-h-screen bg-muted/50">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0047AB] text-white">
-              <Scale className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-sm font-semibold text-foreground sm:text-base">Panel Consultor</h1>
-              <p className="text-xs text-muted-foreground">Revisión de Diagnósticos LegalTech</p>
-            </div>
-          </div>
-          <Button variant="outline" size="sm" onClick={() => navigate({ to: "/" })}>
-            <LogOut className="mr-1 h-4 w-4" /> Salir
+      <SurveyHeader
+        icon={<Scale className="size-5" />}
+        title="Panel Consultor"
+        subtitle="Revisión de Diagnósticos LegalTech"
+        right={
+          <Button variant="outline" size="sm" className={headerButtonClass} onClick={() => navigate({ to: "/" })}>
+            <LogOut className="size-4" /> Salir
           </Button>
-        </div>
-      </header>
+        }
+      />
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <div className="grid gap-4 sm:grid-cols-3">
@@ -123,7 +118,7 @@ function Kpi({ icon, label, value }: { icon: React.ReactNode; label: string; val
   return (
     <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
       <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-        <span className="text-[#0284C7]">{icon}</span>
+        <span className="text-primary">{icon}</span>
         {label}
       </div>
       <p className="mt-2 text-3xl font-semibold text-foreground">{value}</p>

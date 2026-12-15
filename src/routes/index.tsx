@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { SurveyHeader, SurveyStepper, headerButtonClass } from "@/components/survey-kit";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Scale, ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck, Globe, Bot } from "lucide-react";
@@ -6,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -93,7 +93,6 @@ function DiagnosticoPage() {
 
   const current = steps[Math.min(index, steps.length - 1)];
   const stepNumber = Math.min(index, steps.length - 1) + 1;
-  const progress = (stepNumber / steps.length) * 100;
 
   const toggle = (list: string[], value: string) =>
     list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
@@ -137,29 +136,21 @@ function DiagnosticoPage() {
 
   return (
     <div className="min-h-screen bg-muted/50">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0047AB] text-white">
-              <Scale className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-sm font-semibold leading-tight text-foreground sm:text-base">
-                Consultoría Tecnológica
-              </h1>
-              <p className="text-xs text-muted-foreground">Para Estudios de Abogados en Chile</p>
-            </div>
-          </div>
-          <Link to="/admin" className="hidden text-xs font-medium text-[#0284C7] hover:underline sm:inline">
-            Panel Consultor
-          </Link>
-        </div>
-      </header>
+      <SurveyHeader
+        icon={<Scale className="size-5" />}
+        title="Consultoría Tecnológica"
+        subtitle="Para Estudios de Abogados en Chile"
+        right={
+          <Button asChild variant="outline" size="sm" className={headerButtonClass}>
+            <Link to="/admin">Panel Consultor</Link>
+          </Button>
+        }
+      />
 
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         {done ? (
           <div className="rounded-xl border border-border bg-card p-8 text-center shadow-sm">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
+            <CheckCircle2 className="mx-auto h-12 w-12 text-success" />
             <h2 className="mt-4 text-xl font-semibold text-foreground">Diagnóstico recibido</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
               Gracias, {data.contact.nombre}. Prepararemos el diagnóstico de modernización de{" "}
@@ -177,7 +168,7 @@ function DiagnosticoPage() {
               >
                 Enviar otro diagnóstico
               </Button>
-              <Button asChild className="bg-[#0047AB] hover:bg-[#003a8c]">
+              <Button asChild >
                 <Link to="/admin">Ir al Panel Consultor</Link>
               </Button>
             </div>
@@ -191,13 +182,9 @@ function DiagnosticoPage() {
               <p className="mt-1 text-sm text-muted-foreground">
                 Un consultor revisará sus respuestas y le enviará una propuesta a medida en 48 horas hábiles.
               </p>
-              <div className="mt-5 mb-2 flex items-center justify-between text-xs font-medium text-muted-foreground">
-                <span>
-                  Paso {stepNumber} de {steps.length} — {STEP_LABELS[current]}
-                </span>
-                <span>{Math.round(progress)}%</span>
+              <div className="mt-6">
+                <SurveyStepper steps={steps.map((k) => STEP_LABELS[k])} current={stepNumber - 1} />
               </div>
-              <Progress value={progress} className="h-2" />
               <div className="mt-6 border-t border-border" />
             </div>
 
@@ -477,14 +464,14 @@ function DiagnosticoPage() {
                 </Button>
                 {stepNumber < steps.length ? (
                   <Button
-                    className="bg-[#0047AB] hover:bg-[#003a8c]"
+                    
                     onClick={() => setIndex((s) => s + 1)}
                     disabled={!canContinue()}
                   >
                     Continuar <ArrowRight className="ml-1 h-4 w-4" />
                   </Button>
                 ) : (
-                  <Button className="bg-[#0047AB] hover:bg-[#003a8c]" onClick={submit}>
+                  <Button  onClick={submit}>
                     Solicitar Diagnóstico y propuesta <ArrowRight className="ml-1 h-4 w-4" />
                   </Button>
                 )}
@@ -496,7 +483,7 @@ function DiagnosticoPage() {
 
       <footer className="mx-auto max-w-3xl px-4 pb-10 sm:px-6">
         <div className="flex items-start gap-2 rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <p>Sus datos se procesan bajo Ley 19.628. No compartimos información con terceros.</p>
         </div>
       </footer>
@@ -520,12 +507,12 @@ function SwitchCard({
   return (
     <div
       className={`mt-3 flex items-start gap-4 rounded-xl border p-4 transition-colors ${
-        checked ? "border-[#0284C7] bg-sky-50" : "border-border bg-card"
+        checked ? "border-primary bg-primary/8" : "border-border bg-card"
       }`}
     >
       <div
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-          checked ? "bg-[#0047AB] text-white" : "bg-muted text-muted-foreground"
+          checked ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
         }`}
       >
         {icon}
@@ -568,7 +555,7 @@ function OptionGrid({
             onClick={() => onToggle(opt)}
             className={`flex items-start gap-3 rounded-xl border p-3 text-left text-sm transition-colors ${
               active
-                ? "border-[#0284C7] bg-sky-50 text-foreground"
+                ? "border-primary bg-primary/8 text-foreground"
                 : "border-border bg-card text-foreground/80 hover:border-primary/40"
             }`}
           >

@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
+import { SurveyHeader, headerButtonClass } from "@/components/survey-kit";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Save, Download, Send } from "lucide-react";
+import { Scale, ArrowLeft, Copy, Save, Download, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -85,7 +86,7 @@ function LeadDetail() {
       <div className="flex min-h-screen items-center justify-center bg-muted/50 px-4">
         <div className="rounded-xl border border-border bg-card p-8 text-center">
           <p className="text-sm text-muted-foreground">Diagnóstico no encontrado.</p>
-          <Button asChild className="mt-4 bg-[#0047AB] hover:bg-[#003a8c]">
+          <Button asChild className="mt-4">
             <Link to="/admin">Volver al panel</Link>
           </Button>
         </div>
@@ -137,24 +138,21 @@ function LeadDetail() {
 
   return (
     <div className="min-h-screen bg-muted/50">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Button asChild variant="ghost" size="icon">
+      <SurveyHeader
+        icon={<Scale className="size-5" />}
+        title={lead.firm.estudio}
+        subtitle={`${lead.contact.nombre} · ${fmtDate(lead.createdAt)}`}
+        right={
+          <div className="flex items-center gap-2">
+            <Badge className={STATUS_STYLES[lead.status]}>{lead.status.toUpperCase()}</Badge>
+            <Button asChild variant="outline" size="sm" className={headerButtonClass}>
               <Link to="/admin">
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft className="size-4" /> Volver
               </Link>
             </Button>
-            <div>
-              <h1 className="text-sm font-semibold text-foreground sm:text-base">{lead.firm.estudio}</h1>
-              <p className="text-xs text-muted-foreground">
-                {lead.contact.nombre} · {fmtDate(lead.createdAt)}
-              </p>
-            </div>
           </div>
-          <Badge className={STATUS_STYLES[lead.status]}>{lead.status.toUpperCase()}</Badge>
-        </div>
-      </header>
+        }
+      />
 
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         {/* COLUMNA IZQUIERDA */}
@@ -292,7 +290,7 @@ function LeadDetail() {
             <Button variant="outline" size="sm" onClick={downloadPDF}>
               <Download className="mr-1 h-4 w-4" /> Descargar PDF
             </Button>
-            <Button size="sm" className="ml-auto bg-[#0047AB] hover:bg-[#003a8c]" onClick={approve}>
+            <Button size="sm" className="ml-auto" onClick={approve}>
               <Send className="mr-1 h-4 w-4" /> Aprobar y Enviar Propuesta por Email
             </Button>
           </div>
@@ -369,10 +367,10 @@ function SliderField({ label, value, max, onChange }: { label: string; value: nu
 
 function Total({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
-    <div className={`rounded-xl border p-4 ${highlight ? "border-[#0047AB] bg-[#0047AB] text-white" : "border-border bg-muted/50"}`}>
-      <p className={`text-xs ${highlight ? "text-white/70" : "text-muted-foreground"}`}>{label}</p>
-      <p className={`mt-1 text-xl font-semibold ${highlight ? "text-white" : "text-foreground"}`}>{value}</p>
-      <p className={`text-xs ${highlight ? "text-white/70" : "text-muted-foreground"}`}>{sub}</p>
+    <div className={`rounded-xl border p-4 ${highlight ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted/50"}`}>
+      <p className={`text-xs ${highlight ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{label}</p>
+      <p className={`mt-1 text-xl font-semibold ${highlight ? "text-primary-foreground" : "text-foreground"}`}>{value}</p>
+      <p className={`text-xs ${highlight ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{sub}</p>
     </div>
   );
 }

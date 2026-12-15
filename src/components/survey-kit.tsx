@@ -41,6 +41,9 @@ export function SurveyHeader({
   );
 }
 
+/** Clases para botones/enlaces sobre la cabecera oscura (p.ej. <Button asChild variant="outline" className={headerButtonClass}>). */
+export const headerButtonClass = "border-ink-foreground/25 bg-transparent text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground";
+
 /** Botón fantasma para usar sobre la cabecera oscura. */
 export function HeaderButton({ className, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
@@ -57,13 +60,19 @@ export function SurveyStepper({
   current,
   enabled,
   onSelect,
+  position,
+  total,
 }: {
   steps: string[];
-  current: number; // índice 0-based
-  enabled?: boolean[]; // pasos visibles/habilitados (por defecto todos)
+  current: number; // índice 0-based del paso actual dentro de `steps`
+  enabled?: boolean[]; // pasos habilitados (por defecto todos)
   onSelect?: (index: number) => void;
+  position?: number; // posición 0-based entre los pasos visibles (si algunos se omiten)
+  total?: number; // cantidad de pasos visibles
 }) {
-  const progress = ((current + 1) / steps.length) * 100;
+  const pos = position ?? current;
+  const count = total ?? steps.length;
+  const progress = ((pos + 1) / count) * 100;
   return (
     <div className="w-full">
       <div className="mb-4 flex w-full items-center justify-between gap-1 text-sm sm:gap-2">
@@ -100,7 +109,7 @@ export function SurveyStepper({
         <div className="h-full bg-primary transition-all duration-300" style={{ width: `${progress}%` }} />
       </div>
       <p className="mt-5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        Paso {current + 1} de {steps.length} · {steps[current]}
+        Paso {pos + 1} de {count} · {steps[current]}
       </p>
     </div>
   );

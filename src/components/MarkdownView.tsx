@@ -102,7 +102,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
     // Cita destacada
     if (line.startsWith("> ")) {
       blocks.push(
-        <div key={key++} className="rounded-lg border-l-4 border-[#0284C7] bg-sky-50 px-4 py-3 text-sm text-foreground/80">
+        <div key={key++} className="rounded-lg border-l-4 border-primary bg-primary/8 px-4 py-3 text-sm text-foreground/80">
           {inline(line.slice(2))}
         </div>,
       );
@@ -121,7 +121,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
     }
     if (line.startsWith("## ")) {
       blocks.push(
-        <h3 key={key++} className="border-b border-border pb-1 pt-2 text-base font-semibold text-[#0047AB]">
+        <h3 key={key++} className="border-b border-border pb-1 pt-2 text-base font-semibold text-primary">
           {inline(line.slice(3))}
         </h3>,
       );
