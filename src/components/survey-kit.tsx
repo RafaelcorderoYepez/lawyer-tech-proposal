@@ -326,18 +326,25 @@ export function ChoiceCard({ active, label, onClick }: { active: boolean; label:
  *  - Elección única corta (p. ej. tono o paleta) → tarjetas de texto en 3 columnas.
  *  - Resto → tarjetas con casilla a la izquierda: 3 por fila si son cortas, 2 si son medianas, 1 si son largas.
  */
+export const OTHER_PREFIX = "Otros:";
+
 export function OptionPicker({
   options,
   value,
   onChange,
   multiple = false,
   cols,
+  other = true,
+  otherPlaceholder = "Especifique otros…",
 }: {
   options: readonly string[];
   value: string | string[];
   onChange: (next: any) => void;
   multiple?: boolean;
   cols?: 1 | 2 | 3 | undefined;
+  /** Multi-selección: agrega la opción "Otros" con caja de texto (se guarda como "Otros: texto"). */
+  other?: boolean;
+  otherPlaceholder?: string;
 }) {
   const isOn = (o: string) => (multiple ? (value as string[]).includes(o) : value === o);
   const pick = (o: string) => {
@@ -365,12 +372,35 @@ export function OptionPicker({
     );
   }
   const auto: 1 | 2 | 3 = max <= 28 ? 3 : max <= 60 ? 2 : 1;
+  const list = multiple ? (value as string[]) : [];
+  const otherEntry = list.find((v) => v === "Otros" || v.startsWith(OTHER_PREFIX));
+  const otherOn = otherEntry !== undefined;
+  const otherText = otherEntry && otherEntry.startsWith(OTHER_PREFIX) ? otherEntry.slice(OTHER_PREFIX.length).trim() : "";
+  const withoutOther = list.filter((v) => v !== otherEntry);
   return (
-    <OptionGrid cols={cols ?? auto}>
-      {options.map((o) => (
-        <CheckCard key={o} label={o} checked={isOn(o)} onToggle={() => pick(o)} />
-      ))}
-    </OptionGrid>
+    <div className="space-y-2">
+      <OptionGrid cols={cols ?? auto}>
+        {options.map((o) => (
+          <CheckCard key={o} label={o} checked={isOn(o)} onToggle={() => pick(o)} />
+        ))}
+        {multiple && other ? (
+          <CheckCard
+            label="Otros"
+            checked={otherOn}
+            onToggle={() => onChange(otherOn ? withoutOther : [...withoutOther, OTHER_PREFIX])}
+          />
+        ) : null}
+      </OptionGrid>
+      {multiple && other && otherOn ? (
+        <textarea
+          rows={2}
+          value={otherText}
+          placeholder={otherPlaceholder}
+          onChange={(e) => onChange([...withoutOther, `${OTHER_PREFIX} ${e.target.value}`])}
+          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      ) : null}
+    </div>
   );
 }
 

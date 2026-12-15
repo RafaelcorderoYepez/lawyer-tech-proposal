@@ -286,9 +286,7 @@ function DiagnosticoPage() {
                         <OptionGrid
                           options={PUBLICOS}
                           selected={data.firm.publicos}
-                          onToggle={(v) =>
-                            setData({ ...data, firm: { ...data.firm, publicos: toggle(data.firm.publicos, v) } })
-                          }
+                          onChange={(v) => setData({ ...data, firm: { ...data.firm, publicos: v } })}
                         />
                       </Field>
                     </div>
@@ -362,7 +360,7 @@ function DiagnosticoPage() {
                     <OptionGrid
                       options={AREAS}
                       selected={data.areas}
-                      onToggle={(v) => setData({ ...data, areas: toggle(data.areas, v) })}
+                      onChange={(v) => setData({ ...data, areas: v })}
                     />
                     {data.areas.includes("Otra") && (
                       <Field label="Indique su área de práctica">
@@ -385,7 +383,7 @@ function DiagnosticoPage() {
                       <OptionGrid
                         options={ADDONS}
                         selected={data.addons}
-                        onToggle={(v) => setData({ ...data, addons: toggle(data.addons, v) })}
+                        onChange={(v) => setData({ ...data, addons: v })}
                       />
                     </div>
                     <Field label="Pasarela de pagos principal">
@@ -428,7 +426,7 @@ function DiagnosticoPage() {
                         <OptionGrid
                           options={BOTTLENECKS}
                           selected={data.bottlenecks}
-                          onToggle={(v) => setData({ ...data, bottlenecks: toggle(data.bottlenecks, v) })}
+                          onChange={(v) => setData({ ...data, bottlenecks: v })}
                         />
                       </div>
                     )}
@@ -501,21 +499,11 @@ function Field({ label, children, className = "" }: { label: string; children: R
 function OptionGrid({
   options,
   selected,
-  onToggle,
+  onChange,
 }: {
   options: string[];
   selected: string[];
-  onToggle: (v: string) => void;
+  onChange: (next: string[]) => void;
 }) {
-  return (
-    <OptionPicker
-      options={options}
-      value={selected}
-      multiple
-      onChange={(next: string[]) => {
-        const changed = [...next.filter((x) => !selected.includes(x)), ...selected.filter((x) => !next.includes(x))][0];
-        if (changed) onToggle(changed);
-      }}
-    />
-  );
+  return <OptionPicker options={options} value={selected} multiple onChange={onChange} />;
 }
