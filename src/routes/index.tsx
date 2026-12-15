@@ -136,18 +136,18 @@ function DiagnosticoPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-muted/50">
+      <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0047AB] text-white">
               <Scale className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-sm font-semibold leading-tight text-slate-900 sm:text-base">
+              <h1 className="text-sm font-semibold leading-tight text-foreground sm:text-base">
                 Consultoría Tecnológica
               </h1>
-              <p className="text-xs text-slate-500">Para Estudios de Abogados en Chile</p>
+              <p className="text-xs text-muted-foreground">Para Estudios de Abogados en Chile</p>
             </div>
           </div>
           <Link to="/admin" className="hidden text-xs font-medium text-[#0284C7] hover:underline sm:inline">
@@ -158,10 +158,10 @@ function DiagnosticoPage() {
 
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         {done ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <div className="rounded-xl border border-border bg-card p-8 text-center shadow-sm">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-            <h2 className="mt-4 text-xl font-semibold text-slate-900">Diagnóstico recibido</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
+            <h2 className="mt-4 text-xl font-semibold text-foreground">Diagnóstico recibido</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
               Gracias, {data.contact.nombre}. Prepararemos el diagnóstico de modernización de{" "}
               {data.firm.estudio || "su estudio"} y le enviaremos la propuesta a {data.contact.email} en 48 horas
               hábiles.
@@ -185,24 +185,24 @@ function DiagnosticoPage() {
         ) : (
           <>
             <div className="mb-6">
-              <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+              <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                 Diagnóstico Gratuito de Modernización
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Un consultor revisará sus respuestas y le enviará una propuesta a medida en 48 horas hábiles.
               </p>
-              <div className="mt-5 mb-2 flex items-center justify-between text-xs font-medium text-slate-600">
+              <div className="mt-5 mb-2 flex items-center justify-between text-xs font-medium text-muted-foreground">
                 <span>
                   Paso {stepNumber} de {steps.length} — {STEP_LABELS[current]}
                 </span>
                 <span>{Math.round(progress)}%</span>
               </div>
               <Progress value={progress} className="h-2" />
-              <div className="mt-6 border-t border-slate-200" />
+              <div className="mt-6 border-t border-border" />
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 className="text-lg font-semibold text-slate-900">
+            <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+              <h3 className="text-lg font-semibold text-foreground">
                 {current === "contacto" && "Datos de contacto"}
                 {current === "firma" && "Datos de la firma o estudio"}
                 {current === "branding" && "Presencia digital y branding"}
@@ -210,7 +210,7 @@ function DiagnosticoPage() {
                 {current === "features" && "Funcionalidades avanzadas, Pagos"}
                 {current === "automatizacion" && "Automatización operativa"}
               </h3>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-muted-foreground">
                 {current === "contacto" &&
                   "Comencemos con los datos del socio o abogado, estos datos serán usados para enviar la propuesta comercial"}
                 {current === "firma" && "Información institucional del bufete y alcance que desea solicitar."}
@@ -299,8 +299,8 @@ function DiagnosticoPage() {
                       </Field>
                     </div>
 
-                    <div className="border-t border-slate-200 pt-5">
-                      <p className="text-sm font-medium text-slate-800">¿Qué alcance quiere solicitar?</p>
+                    <div className="border-t border-border pt-5">
+                      <p className="text-sm font-medium text-foreground">¿Qué alcance quiere solicitar?</p>
                       <SwitchCard
                         icon={<Globe className="h-5 w-5" />}
                         title="Solicitar Sitio Web"
@@ -327,11 +327,11 @@ function DiagnosticoPage() {
                       >
                         <div className="flex items-center gap-2">
                           <RadioGroupItem value="si" id="dom-si" />
-                          <Label htmlFor="dom-si" className="text-sm text-slate-700">Sí</Label>
+                          <Label htmlFor="dom-si" className="text-sm text-foreground/80">Sí</Label>
                         </div>
                         <div className="flex items-center gap-2">
                           <RadioGroupItem value="no" id="dom-no" />
-                          <Label htmlFor="dom-no" className="text-sm text-slate-700">No</Label>
+                          <Label htmlFor="dom-no" className="text-sm text-foreground/80">No</Label>
                         </div>
                       </RadioGroup>
                     </Field>
@@ -414,7 +414,7 @@ function DiagnosticoPage() {
                 {current === "features" && (
                   <div className="space-y-6">
                     <div>
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         Add-ons del sitio
                       </p>
                       <OptionGrid
@@ -442,7 +442,7 @@ function DiagnosticoPage() {
 
                 {current === "automatizacion" && (
                   <div className="space-y-5">
-                    <p className="text-sm font-medium text-slate-800">¿Quiere solicitar Automatización Operativa?</p>
+                    <p className="text-sm font-medium text-foreground">¿Quiere solicitar Automatización Operativa?</p>
                     <SwitchCard
                       icon={<Bot className="h-5 w-5" />}
                       title="Solicitar Automatización Operativa"
@@ -450,14 +450,14 @@ function DiagnosticoPage() {
                       checked={data.scope.automation}
                       onChange={(v) => setData({ ...data, scope: { ...data.scope, automation: v } })}
                     />
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                       Si lo deja desactivado, la propuesta se enfocará únicamente en el sitio web
                     </p>
 
                     {data.scope.automation && (
-                      <div className="border-t border-slate-200 pt-5">
-                        <p className="text-sm font-medium text-slate-800">Cuellos de botella operativos</p>
-                        <p className="mb-3 text-sm text-slate-500">
+                      <div className="border-t border-border pt-5">
+                        <p className="text-sm font-medium text-foreground">Cuellos de botella operativos</p>
+                        <p className="mb-3 text-sm text-muted-foreground">
                           Marque las ineficiencias que hoy consumen horas facturables.
                         </p>
                         <OptionGrid
@@ -471,7 +471,7 @@ function DiagnosticoPage() {
                 )}
               </div>
 
-              <div className="mt-8 flex items-center justify-between gap-3 border-t border-slate-200 pt-5">
+              <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-5">
                 <Button variant="outline" onClick={() => setIndex((s) => Math.max(0, s - 1))} disabled={index === 0}>
                   <ArrowLeft className="mr-1 h-4 w-4" /> Atrás
                 </Button>
@@ -495,7 +495,7 @@ function DiagnosticoPage() {
       </main>
 
       <footer className="mx-auto max-w-3xl px-4 pb-10 sm:px-6">
-        <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-500">
+        <div className="flex items-start gap-2 rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
           <p>Sus datos se procesan bajo Ley 19.628. No compartimos información con terceros.</p>
         </div>
@@ -520,19 +520,19 @@ function SwitchCard({
   return (
     <div
       className={`mt-3 flex items-start gap-4 rounded-xl border p-4 transition-colors ${
-        checked ? "border-[#0284C7] bg-sky-50" : "border-slate-200 bg-white"
+        checked ? "border-[#0284C7] bg-sky-50" : "border-border bg-card"
       }`}
     >
       <div
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-          checked ? "bg-[#0047AB] text-white" : "bg-slate-100 text-slate-500"
+          checked ? "bg-[#0047AB] text-white" : "bg-muted text-muted-foreground"
         }`}
       >
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-slate-900">{title}</p>
-        <p className="mt-1 text-xs leading-relaxed text-slate-600">{detail}</p>
+        <p className="text-sm font-semibold text-foreground">{title}</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{detail}</p>
       </div>
       <Switch checked={checked} onCheckedChange={onChange} className="mt-1" />
     </div>
@@ -542,7 +542,7 @@ function SwitchCard({
 function Field({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={`space-y-2 ${className}`}>
-      <Label className="text-xs font-medium text-slate-700">{label}</Label>
+      <Label className="text-xs font-medium text-foreground/80">{label}</Label>
       {children}
     </div>
   );
@@ -568,8 +568,8 @@ function OptionGrid({
             onClick={() => onToggle(opt)}
             className={`flex items-start gap-3 rounded-xl border p-3 text-left text-sm transition-colors ${
               active
-                ? "border-[#0284C7] bg-sky-50 text-slate-900"
-                : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                ? "border-[#0284C7] bg-sky-50 text-foreground"
+                : "border-border bg-card text-foreground/80 hover:border-primary/40"
             }`}
           >
             <Checkbox checked={active} className="mt-0.5 pointer-events-none" />

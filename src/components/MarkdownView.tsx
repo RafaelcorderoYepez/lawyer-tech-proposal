@@ -9,13 +9,13 @@ export function MarkdownView({ markdown }: { markdown: string }) {
     text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean).map((part, idx) => {
       if (part.startsWith("**") && part.endsWith("**"))
         return (
-          <strong key={idx} className="font-semibold text-slate-900">
+          <strong key={idx} className="font-semibold text-foreground">
             {part.slice(2, -2)}
           </strong>
         );
       if (part.startsWith("`") && part.endsWith("`"))
         return (
-          <code key={idx} className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.8em] text-slate-700">
+          <code key={idx} className="rounded bg-muted px-1 py-0.5 font-mono text-[0.8em] text-foreground/80">
             {part.slice(1, -1)}
           </code>
         );
@@ -39,7 +39,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
       blocks.push(
         <pre
           key={key++}
-          className="overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-[11px] leading-relaxed text-slate-700"
+          className="overflow-auto rounded-lg border border-border bg-muted/50 p-3 font-mono text-[11px] leading-relaxed text-foreground/80"
         >
           {code.join("\n")}
         </pre>,
@@ -57,12 +57,12 @@ export function MarkdownView({ markdown }: { markdown: string }) {
       }
       const [head, ...body] = rows;
       blocks.push(
-        <div key={key++} className="overflow-x-auto rounded-lg border border-slate-200">
+        <div key={key++} className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full border-collapse text-sm">
-            <thead className="bg-slate-50">
+            <thead className="bg-muted/50">
               <tr>
                 {head?.map((c, ci) => (
-                  <th key={ci} className="border-b border-slate-200 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <th key={ci} className="border-b border-border px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     {inline(c)}
                   </th>
                 ))}
@@ -70,9 +70,9 @@ export function MarkdownView({ markdown }: { markdown: string }) {
             </thead>
             <tbody>
               {body.map((r, ri) => (
-                <tr key={ri} className="odd:bg-white even:bg-slate-50/50">
+                <tr key={ri} className="odd:bg-card even:bg-muted/30">
                   {r.map((c, ci) => (
-                    <td key={ci} className="border-b border-slate-100 px-3 py-2 text-slate-700">
+                    <td key={ci} className="border-b border-border px-3 py-2 text-foreground/80">
                       {inline(c)}
                     </td>
                   ))}
@@ -90,7 +90,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
       const items: string[] = [];
       while (i < lines.length && /^\s*[-*] /.test(lines[i])) items.push(lines[i++].trim().slice(2));
       blocks.push(
-        <ul key={key++} className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+        <ul key={key++} className="list-disc space-y-1 pl-5 text-sm text-foreground/80">
           {items.map((it, idx) => (
             <li key={idx}>{inline(it)}</li>
           ))}
@@ -102,7 +102,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
     // Cita destacada
     if (line.startsWith("> ")) {
       blocks.push(
-        <div key={key++} className="rounded-lg border-l-4 border-[#0284C7] bg-sky-50 px-4 py-3 text-sm text-slate-700">
+        <div key={key++} className="rounded-lg border-l-4 border-[#0284C7] bg-sky-50 px-4 py-3 text-sm text-foreground/80">
           {inline(line.slice(2))}
         </div>,
       );
@@ -112,7 +112,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
 
     if (line.startsWith("### ")) {
       blocks.push(
-        <h4 key={key++} className="pt-1 text-sm font-semibold text-slate-900">
+        <h4 key={key++} className="pt-1 text-sm font-semibold text-foreground">
           {inline(line.slice(4))}
         </h4>,
       );
@@ -121,7 +121,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
     }
     if (line.startsWith("## ")) {
       blocks.push(
-        <h3 key={key++} className="border-b border-slate-200 pb-1 pt-2 text-base font-semibold text-[#0047AB]">
+        <h3 key={key++} className="border-b border-border pb-1 pt-2 text-base font-semibold text-[#0047AB]">
           {inline(line.slice(3))}
         </h3>,
       );
@@ -130,7 +130,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
     }
     if (line.startsWith("# ")) {
       blocks.push(
-        <h2 key={key++} className="text-xl font-bold tracking-tight text-slate-900">
+        <h2 key={key++} className="text-xl font-bold tracking-tight text-foreground">
           {inline(line.slice(2))}
         </h2>,
       );
@@ -139,7 +139,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
     }
 
     blocks.push(
-      <p key={key++} className="text-sm leading-relaxed text-slate-700">
+      <p key={key++} className="text-sm leading-relaxed text-foreground/80">
         {inline(line)}
       </p>,
     );

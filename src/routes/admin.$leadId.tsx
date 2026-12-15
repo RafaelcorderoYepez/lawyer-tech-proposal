@@ -82,9 +82,9 @@ function LeadDetail() {
 
   if (!lead || !pricing || !totals || !docs) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-          <p className="text-sm text-slate-600">Diagnóstico no encontrado.</p>
+      <div className="flex min-h-screen items-center justify-center bg-muted/50 px-4">
+        <div className="rounded-xl border border-border bg-card p-8 text-center">
+          <p className="text-sm text-muted-foreground">Diagnóstico no encontrado.</p>
           <Button asChild className="mt-4 bg-[#0047AB] hover:bg-[#003a8c]">
             <Link to="/admin">Volver al panel</Link>
           </Button>
@@ -136,8 +136,8 @@ function LeadDetail() {
     setPricing({ ...pricing, items: pricing.items.map((i) => (i.id === id ? { ...i, uf: value } : i)) });
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-muted/50">
+      <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Button asChild variant="ghost" size="icon">
@@ -146,8 +146,8 @@ function LeadDetail() {
               </Link>
             </Button>
             <div>
-              <h1 className="text-sm font-semibold text-slate-900 sm:text-base">{lead.firm.estudio}</h1>
-              <p className="text-xs text-slate-500">
+              <h1 className="text-sm font-semibold text-foreground sm:text-base">{lead.firm.estudio}</h1>
+              <p className="text-xs text-muted-foreground">
                 {lead.contact.nombre} · {fmtDate(lead.createdAt)}
               </p>
             </div>
@@ -191,24 +191,24 @@ function LeadDetail() {
               <div className="flex flex-wrap gap-2">
                 {lead.areas.length ? (
                   lead.areas.map((a) => (
-                    <Badge key={a} variant="secondary" className="bg-slate-100 text-slate-700">
+                    <Badge key={a} variant="secondary" className="bg-muted text-foreground/80">
                       {a === "Otra" && lead.areaOtra ? `Otra: ${lead.areaOtra}` : a}
                     </Badge>
                   ))
                 ) : (
-                  <span className="text-xs text-slate-400">Sin selección</span>
+                  <span className="text-xs text-muted-foreground/70">Sin selección</span>
                 )}
               </div>
             </Section>
             <Section label="Cuellos de botella">
-              <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                 {lead.bottlenecks.map((b) => (
                   <li key={b}>{b}</li>
                 ))}
               </ul>
             </Section>
             <Section label="Add-ons solicitados">
-              <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                 {(lead.addons ?? lead.features).map((f) => (
                   <li key={f}>{f}</li>
                 ))}
@@ -242,18 +242,18 @@ function LeadDetail() {
             </div>
 
             <div className="mt-6">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Overrides por línea</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Overrides por línea</p>
               <div className="space-y-2">
                 {pricing.items.map((i) => (
-                  <div key={i.id} className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
-                    <span className="flex-1 text-sm text-slate-700">{i.label}</span>
+                  <div key={i.id} className="flex items-center gap-3 rounded-lg border border-border p-3">
+                    <span className="flex-1 text-sm text-foreground/80">{i.label}</span>
                     <Input
                       type="number"
                       value={i.uf}
                       onChange={(e) => setItem(i.id, Number(e.target.value))}
                       className="w-24 text-right"
                     />
-                    <span className="text-xs text-slate-500">UF</span>
+                    <span className="text-xs text-muted-foreground">UF</span>
                   </div>
                 ))}
               </div>
@@ -269,11 +269,11 @@ function LeadDetail() {
           <Card title="3. Notas y Condiciones">
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label className="text-xs text-slate-700">Términos de pago</Label>
+                <Label className="text-xs text-foreground/80">Términos de pago</Label>
                 <Textarea rows={3} value={pago} onChange={(e) => setPago(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label className="text-xs text-slate-700">Notas internas del consultor</Label>
+                <Label className="text-xs text-foreground/80">Notas internas del consultor</Label>
                 <Textarea rows={4} value={internas} onChange={(e) => setInternas(e.target.value)} placeholder="Observaciones, riesgos, próximos pasos…" />
               </div>
             </div>
@@ -306,7 +306,7 @@ function LeadDetail() {
             </TabsList>
             {(["resumen", "prd", "blueprint", "propuesta"] as const).map((k) => (
               <TabsContent key={k} value={k}>
-                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
                   <div className="max-h-[70vh] overflow-auto pr-1">
                     <MarkdownView markdown={docs[k]} />
                   </div>
@@ -322,9 +322,9 @@ function LeadDetail() {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-200 px-5 py-4">
-        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+    <div className="rounded-xl border border-border bg-card shadow-sm">
+      <div className="border-b border-border px-5 py-4">
+        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
       </div>
       <div className="p-5">{children}</div>
     </div>
@@ -334,7 +334,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="mb-5 last:mb-0">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
       {children}
     </div>
   );
@@ -342,9 +342,9 @@ function Section({ label, children }: { label: string; children: React.ReactNode
 
 function Info({ k, v }: { k: string; v: string }) {
   return (
-    <div className="flex justify-between gap-4 border-b border-slate-100 py-1.5 text-sm last:border-0">
-      <span className="text-slate-500">{k}</span>
-      <span className="text-right font-medium text-slate-800">{v || "—"}</span>
+    <div className="flex justify-between gap-4 border-b border-border py-1.5 text-sm last:border-0">
+      <span className="text-muted-foreground">{k}</span>
+      <span className="text-right font-medium text-foreground">{v || "—"}</span>
     </div>
   );
 }
@@ -352,7 +352,7 @@ function Info({ k, v }: { k: string; v: string }) {
 function NumField({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs text-slate-600">{label}</Label>
+      <Label className="text-xs text-muted-foreground">{label}</Label>
       <Input type="number" value={value} onChange={(e) => onChange(Number(e.target.value))} />
     </div>
   );
@@ -361,7 +361,7 @@ function NumField({ label, value, onChange }: { label: string; value: number; on
 function SliderField({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
   return (
     <div className="space-y-2">
-      <Label className="text-xs text-slate-600">{label}</Label>
+      <Label className="text-xs text-muted-foreground">{label}</Label>
       <Slider value={[value]} max={max} step={1} onValueChange={(v) => onChange(v[0])} />
     </div>
   );
@@ -369,10 +369,10 @@ function SliderField({ label, value, max, onChange }: { label: string; value: nu
 
 function Total({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
-    <div className={`rounded-xl border p-4 ${highlight ? "border-[#0047AB] bg-[#0047AB] text-white" : "border-slate-200 bg-slate-50"}`}>
-      <p className={`text-xs ${highlight ? "text-white/70" : "text-slate-500"}`}>{label}</p>
-      <p className={`mt-1 text-xl font-semibold ${highlight ? "text-white" : "text-slate-900"}`}>{value}</p>
-      <p className={`text-xs ${highlight ? "text-white/70" : "text-slate-500"}`}>{sub}</p>
+    <div className={`rounded-xl border p-4 ${highlight ? "border-[#0047AB] bg-[#0047AB] text-white" : "border-border bg-muted/50"}`}>
+      <p className={`text-xs ${highlight ? "text-white/70" : "text-muted-foreground"}`}>{label}</p>
+      <p className={`mt-1 text-xl font-semibold ${highlight ? "text-white" : "text-foreground"}`}>{value}</p>
+      <p className={`text-xs ${highlight ? "text-white/70" : "text-muted-foreground"}`}>{sub}</p>
     </div>
   );
 }
