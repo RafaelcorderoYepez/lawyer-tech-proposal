@@ -68,6 +68,8 @@
   --color-ink-foreground: var(--ink-foreground);
   --color-slate-header: var(--ink);
   --color-slate-header-foreground: var(--ink-foreground);
+  --color-brand: var(--copper);
+  --color-brand-foreground: var(--copper-foreground);
   --color-champagne: var(--copper);
   --color-champagne-foreground: var(--copper-foreground);
   --color-rose-gold: var(--copper);
