@@ -372,15 +372,6 @@ function DiagnosticoPage() {
                       selected={data.areas}
                       onChange={(v) => setData({ ...data, areas: v })}
                     />
-                    {data.areas.includes("Otra") && (
-                      <Field label="Indique su área de práctica">
-                        <Input
-                          value={data.areaOtra}
-                          onChange={(e) => setData({ ...data, areaOtra: e.target.value })}
-                          placeholder="Ej. Derecho Migratorio"
-                        />
-                      </Field>
-                    )}
                   </div>
                 )}
 

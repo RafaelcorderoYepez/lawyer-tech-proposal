@@ -76,7 +76,6 @@ export const AREAS = [
   "Inmobiliario / Tributario",
   "Propiedad Intelectual",
   "Familia / Civil",
-  "Otra",
 ];
 
 export const ADDONS = [
