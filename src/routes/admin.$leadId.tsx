@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MarkdownView } from "@/components/MarkdownView";
-import { downloadMarkdownPDF } from "@/lib/pdf-deliverable";
+import { printProposal } from "@/lib/proposal-document";
 import {
   automationBlueprintMD,
   buildPricing,
@@ -125,12 +125,12 @@ function LeadDetail() {
   };
 
   const downloadPDF = () => {
-    downloadMarkdownPDF(docs[tab], {
-      title: TITLES[tab],
-      subtitle: `${lead.firm.estudio} · ${fmtDate(new Date().toISOString())}`,
-      fileName: `${tab}-${lead.firm.estudio.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.pdf`,
+    printProposal({
+      title: TITLES[tab] ?? "Propuesta",
+      markdown: docs[tab],
+      sector: "abogados",
+      clientName: lead.firm.estudio,
     });
-    toast.success("PDF generado");
   };
 
   const setItem = (id: string, value: number) =>
