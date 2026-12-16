@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { OptionPicker, PALETTE_CUSTOM_LABEL, SurveyHeader, isOtherEntry, SurveyHero, SurveyStepper, ToggleRow, headerButtonClass, heroSubtitle } from "@/components/survey-kit";
+import { createFileRoute } from "@tanstack/react-router";
+import { OptionPicker, PALETTE_CUSTOM_LABEL, SurveyHeader, isOtherEntry, SurveyHero, SurveyStepper, ToggleRow, heroSubtitle } from "@/components/survey-kit";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Scale, ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck, Globe, Bot } from "lucide-react";
@@ -155,11 +155,6 @@ function DiagnosticoPage() {
         icon={<Scale className="size-5" />}
         title="Consultoría Tecnológica"
         subtitle="Para Estudios de Abogados en Chile"
-        right={
-          <Button asChild variant="outline" size="sm" className={headerButtonClass}>
-            <Link to="/admin">Panel Consultor</Link>
-          </Button>
-        }
       />
 
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
