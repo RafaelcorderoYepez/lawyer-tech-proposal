@@ -69,7 +69,7 @@ type FormState = {
 const emptyForm = (): FormState => ({
   contact: { nombre: "", email: "", telefono: "" },
   firm: { estudio: "", razonSocial: "", direccion: "", telefono: "", horario: "Lun a Vie 09:00–20:00 · Sáb 10:00–14:00", propuestaValor: "", publicos: [] },
-  digital: { tieneDominio: true, dominio: "", correo: "", tono: TONOS[0], paleta: PALETAS[0] },
+  digital: { tieneDominio: true, dominio: "", correo: "", tono: "", paleta: "" },
   scope: { website: true, automation: false },
   areas: [],
   areaOtra: "",
@@ -103,8 +103,10 @@ function DiagnosticoPage() {
     if (current === "contacto" && (!data.contact.nombre.trim() || !/\S+@\S+\.\S+/.test(data.contact.email)))
       return "Complete el nombre y un email de contacto válido.";
     if (current === "firma" && data.firm.estudio.trim().length <= 1) return "Ingrese el nombre del estudio.";
+    if (current === "firma" && data.firm.publicos.length === 0) return "Seleccione al menos un público objetivo.";
     if (current === "branding") {
       if (!data.digital.tono) return "Seleccione el tono de marca.";
+      if (!data.digital.paleta.trim()) return "Elija una paleta de colores o escriba su combinación.";
       if (data.digital.tieneDominio && !data.digital.dominio.trim()) return "Indique el dominio actual.";
     }
     return null;
