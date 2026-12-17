@@ -98,11 +98,25 @@ function DiagnosticoPage() {
   const toggle = (list: string[], value: string) =>
     list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 
-  const canContinue = () => {
-    if (current === "contacto") return !!data.contact.nombre.trim() && /\S+@\S+\.\S+/.test(data.contact.email);
-    if (current === "firma") return data.firm.estudio.trim().length > 1;
-    if (current === "branding") return !!data.digital.tono && (!data.digital.tieneDominio || !!data.digital.dominio.trim());
-    return true;
+  /** Mensaje del primer requisito que falta en el paso actual, o null si se puede continuar. */
+  const stepError = (): string | null => {
+    if (current === "contacto" && (!data.contact.nombre.trim() || !/\S+@\S+\.\S+/.test(data.contact.email)))
+      return "Complete el nombre y un email de contacto válido.";
+    if (current === "firma" && data.firm.estudio.trim().length <= 1) return "Ingrese el nombre del estudio.";
+    if (current === "branding") {
+      if (!data.digital.tono) return "Seleccione el tono de marca.";
+      if (data.digital.tieneDominio && !data.digital.dominio.trim()) return "Indique el dominio actual.";
+    }
+    return null;
+  };
+
+  const goNext = () => {
+    const error = stepError();
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    setIndex((s) => s + 1);
   };
 
   const submit = () => {
@@ -150,7 +164,7 @@ function DiagnosticoPage() {
   };
 
   return (
-    <div className="min-h-screen bg-muted/50">
+    <div className="surface-grid min-h-screen bg-background">
       <SurveyHeader
         icon={<Scale className="size-5" />}
         title="Consultoría Tecnológica"
@@ -441,11 +455,7 @@ function DiagnosticoPage() {
                   <ArrowLeft className="mr-1 h-4 w-4" /> Atrás
                 </Button>
                 {stepNumber < steps.length ? (
-                  <Button
-                    
-                    onClick={() => setIndex((s) => s + 1)}
-                    disabled={!canContinue()}
-                  >
+                  <Button onClick={goNext}>
                     Continuar <ArrowRight className="ml-1 h-4 w-4" />
                   </Button>
                 ) : (
